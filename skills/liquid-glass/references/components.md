@@ -4670,6 +4670,138 @@ The motion was measured frame by frame on Arc UI's Date reel and rebuilt on the 
 
 Source: https://liquidglass.onemorethink.dev/docs/date-reel
 
+# GlassCalendar
+
+> A week strip that opens into a month, on a card of frosted glass. The chosen day is a pill that travels across the grid, and a day can carry status dots. The keyboard, the names and the unavailable dates are UI SDK's Calendar.
+
+```tsx
+import { useState } from 'react'
+
+import { GlassCalendar } from '@/components/liquid-glass/glass-calendar'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const inDays = (days: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return iso(d)
+}
+const lang = () => (typeof document === 'undefined' ? undefined : document.documentElement.lang || undefined)
+
+/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
+const Say = ({ en, tr }: { en: string; tr: string }) => (
+  <>
+    <span className="[&:lang(tr)]:hidden">{en}</span>
+    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
+  </>
+)
+
+// A week strip first: the arrows step a week, the chevron opens the month in place,
+// and the chosen day's pill travels across the grid. The dots are days with something
+// on them. The line under it speaks the page's language.
+export default function Demo() {
+  const [day, setDay] = useState<string | null>(inDays(1))
+  return (
+    <div className="flex h-[30rem] w-full max-w-xl flex-col items-center justify-center gap-5">
+      <span className="sr-only">
+        <Say en="Day" tr="Gün" />
+      </span>
+      <GlassCalendar
+        aria-label="Day"
+        value={day}
+        onValueChange={setDay}
+        markers={{
+          [inDays(1)]: [{ tone: 'info', label: 'Design review' }],
+          [inDays(3)]: [{ tone: 'success', label: 'Release' }, { tone: 'warning', label: 'Deadline' }],
+          [inDays(6)]: 'danger',
+        }}
+      />
+      <p aria-live="polite" className="h-5 text-sm text-neutral-500 tabular-nums dark:text-neutral-400">
+        {day ? new Date(`${day}T12:00:00`).toLocaleDateString(lang(), { weekday: 'long', month: 'long', day: 'numeric' }) : ''}
+      </p>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- Choosing a day by where it falls in the week or the month: a booking, a schedule, a habit log.
+- A compact strip in a header or a card that opens when the month matters (`defaultView`).
+- Days with something on them: status dots under the number (`markers`).
+
+**Not for**
+
+- A date people know by heart (a birthday) or one far off: typing it is quicker. Use Date Reel or UI SDK's Date Input.
+- A range or several days at once: this picks one day. UI SDK's Calendar itself does those.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/calendar.json
+```
+
+> The behaviour (one tab stop, the arrow keys, Page Up and Page Down, Home and End, the locale's month and weekday names, min and max, unavailable dates, the controller) comes from UI SDK's Calendar, so Calendar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassCalendar } from '@/components/liquid-glass/glass-calendar'
+
+<GlassCalendar aria-label="Day" defaultValue="2026-12-21" markers={{ '2026-12-25': 'danger' }} />
+```
+
+It starts as the week holding the chosen day, or today when none is chosen. The arrows step a week in the strip and a month in the open calendar; the chevron opens the month in place and folds it back to the week holding the day focus is on. The chosen day is one pill that travels across the grid to it, along a row or down to the next. A ring marks today, and `markers` puts up to three status dots under a day, each with a label a screen reader hears.
+
+### The month, open
+
+```tsx
+import { GlassCalendar } from '@/components/liquid-glass/glass-calendar'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const inDays = (days: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return iso(d)
+}
+
+// The month open from the start, with booked days that stay focusable but can't be
+// chosen. The chevron folds it back to the week holding the chosen day.
+export default function Demo() {
+  return (
+    <div className="flex h-[30rem] w-full max-w-xl items-center justify-center">
+      <GlassCalendar
+        aria-label="Day"
+        defaultView="month"
+        defaultValue={inDays(2)}
+        unavailable={[{ from: inDays(5), to: inDays(7) }]}
+        markers={{ [inDays(2)]: 'info', [inDays(10)]: [{ tone: 'success', label: 'Release' }] }}
+      />
+    </div>
+  )
+}
+```
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value / defaultValue / onValueChange` | `string \| null` | — | The chosen day as an ISO date. Left out, no day is chosen and the week holds today. |
+| `view / defaultView / onViewChange` | `'week' \| 'month'` | `'week'` | The week strip or the whole month. |
+| `month / defaultMonth / onMonthChange` | `string` | — | The month shown, like `"2026-12"`, as in UI SDK. |
+| `markers` | `Record<string, Marker \| Marker[]>` | — | Status dots by ISO date: a tone (`success`, `warning`, `danger`, `info`, `neutral`), a colour of your own, and a label. Up to three a day. |
+| `min / max / unavailable` | `string / DateMatchers` | — | The earliest and latest day, and dates that can't be chosen, as in UI SDK. Unavailable days stay focusable. |
+| `locale / weekStartsOn / today / timeZone` | `UI SDK Calendar` | — | As in UI SDK: the names, the first weekday, and what day today is. Defaults to the page's language and today here. |
+| `controller / name / disabled / readOnly / deselectable` | `UI SDK Calendar` | — | UI SDK's controller to set the day or month from elsewhere; `name` submits the ISO date with the form. |
+
+## Accessibility
+
+- It is UI SDK's grid, named by `aria-label`: one tab stop, the arrow keys move by a day or a week, Page Up and Page Down by a month, Home and End to the week's ends. Focus leaving the week shown opens that week.
+- Today carries `aria-current`, the chosen day is announced as selected, and a marker's label is read with its day.
+- The arrows and the chevron are named in the page's language, and say whether they step a week or a month.
+- With reduced motion the card grows without travelling and the pill jumps to its day. Without WebGL2 the card is plain frosted glass.
+
+Source: https://liquidglass.onemorethink.dev/docs/calendar
+
 # sweepPage
 
 > A page that turns behind a wave of colour: when the work is done the page is drawn a little towards where the wave will leave from, the wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
