@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Serve from the repo root with Vite. The page button sits directly behind
+     the left dialog button. Only the two dialog buttons should join. -->
+<meta charset="utf-8">
+<title>Dialog button cohesion</title>
+<style>
+  body { background: #bad6f8 }
+  dialog { border: 0; padding: 16px; background: #fff9 }
+  button { width: 96px; height: 48px; border: 0; position: relative; border-radius: 24px }
+  #page { position: fixed; left: calc(50% - 96px); top: calc(50% - 24px) }
+  #actions { display: flex }
+</style>
+<div id="page"></div>
+<dialog><div id="actions"></div></dialog>
+<output>Waiting for WebGL2…</output>
+<script type="module">
+  import { createElement as h } from 'react'
+  import { createRoot } from 'react-dom/client'
+  import { GlassButton } from '/src/components/liquid-glass/glass-button'
+  import { getGlassEngine } from '/src/components/liquid-glass/engine'
+
+  const engine = getGlassEngine()
+  const views = new Map()
+  const add = engine.add
+  engine.add = (view) => {
+    views.set(view.canvas.parentElement.id, view)
+    add(view)
+  }
+  const button = (id) => h(GlassButton, { id, key: id }, id)
+  createRoot(document.querySelector('#page')).render(button('behind'))
+  createRoot(document.querySelector('#actions')).render([button('left'), button('right')])
+  document.querySelector('dialog').showModal()
+
+  function check() {
+    if (document.querySelectorAll('button[data-glass-ready]').length !== 3) return requestAnimationFrame(check)
+    engine.add = add
+    const joins = (a, b) => views.get(a).near?.includes(document.getElementById(b))
+    const intact = joins('left', 'right') && joins('right', 'left')
+    const separate = !joins('behind', 'left') && !joins('left', 'behind')
+    document.querySelector('output').value = !intact ? 'FAIL: same layer' : !separate ? 'FAIL: cross layer' : 'PASS'
+  }
+  requestAnimationFrame(check)
+</script>

@@ -3494,6 +3494,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.27',
+    date: '2026-12-21',
+    title: t('Buttons in a dialog keep their edges.', 'İletişim kutusundaki butonlar kenarlarını koruyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'A button in a dialog could lose part of its glass when it overlapped a button on the page behind it. Buttons still melt together within the same dialog.',
+          'İletişim kutusundaki bir buton, arkadaki sayfada bir butonla üst üste geldiğinde camının bir kısmı kaybolabiliyordu. Aynı iletişim kutusundaki butonlar hâlâ birbirine kavuşuyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.26',
     date: '2026-12-16',
     title: t('Glass draws an inline box that wraps line by line.', 'Cam, satır atlayan bir satır içi kutuyu satır satır çiziyor.'),
