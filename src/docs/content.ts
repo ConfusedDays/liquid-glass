@@ -1573,6 +1573,7 @@ const [remember, setRemember] = useState(true)
         type: 'when',
         use: [
           t('Picking one option from a short list that should stay out of the way until asked for.', 'İstenene kadar gözden uzak durması gereken kısa bir listeden tek seçenek seçmek.'),
+          t('A long list, with `search` and `group`: it is found by typing and scanned by its headings.', '`search` ve `group` ile uzun bir liste: yazarak bulunur, başlıklarıyla taranır.'),
           t('A form field: the value is submitted under `name`.', 'Bir form alanı: değer `name` ile gönderilir.'),
         ],
         avoid: [
@@ -1616,6 +1617,15 @@ const [speed, setSpeed] = useState<string | null>(null)
           'Açılırken liste butonun tamamından şişer, aralarındaki boyun esneyip kopar, iki parça da sarsılır ve seçenekler birer birer gelir. Kapanış, açılışın kare kare tersidir; yoldayken yeniden açarsan kaldığı yerden devam eder. Buton, ışığı ve gölgesiyle Button\'ın camını taşır. Boyun koptuğunda liste kendi ışığı olmayan, Card\'ın buzlu camına geçer: kenarını ince bir çizgi çizer, yumuşak bir gölge onu sayfadan ayırır. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
         ),
       },
+      h('A long list', 'Uzun bir liste'),
+      {
+        type: 'p',
+        text: t(
+          'Give the options a `group` and they stand under its name; keep the options of one group next to each other. `search` puts a field over the list, and its text is the field\'s placeholder and its name. Typing narrows the list by an option\'s label or its group\'s name; case and accents are compared by the rules of the browser\'s language. The letters that match stand out, a group with nothing left goes, and `empty` is what shows when nothing matches. The two work apart as well.',
+          'Seçeneklere `group` ver, adının altında dururlar; bir grubun seçeneklerini yan yana tut. `search` listenin üstüne bir alan koyar; metni alanın hem yer tutucusu hem adıdır. Yazmak listeyi seçeneğin etiketine ya da grubunun adına göre daraltır; büyük küçük harf ve aksan, tarayıcının dilinin kurallarıyla karşılaştırılır. Eşleşen harfler öne çıkar, içinde bir şey kalmayan grup gider, hiçbir şey eşleşmezse `empty` görünür. İkisi ayrı ayrı da çalışır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-select-search', title: t('Search and groups', 'Arama ve gruplar') },
       h('Your own popup', 'Kendi açılır yüzeyin'),
       {
         type: 'p',
@@ -1659,7 +1669,9 @@ const popup = useGlassPopup()
         rows: [
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSelect` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'label', type: 'ReactNode', description: t('The field\'s label, tied to the button.', 'Alanın butona bağlı etiketi.') },
-          { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean }[]', description: t('The choices, in order.', 'Seçenekler, sırasıyla.') },
+          { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean; group?: string }[]', description: t('The choices, in order. Those with the same `group`, next to each other, stand under its name.', 'Seçenekler, sırasıyla. Aynı `group` değerini taşıyan, yan yana duranlar onun adının altında toplanır.') },
+          { name: 'search', type: 'string', description: t('Puts a search field over the list; the text is its placeholder and its name.', 'Listenin üstüne bir arama alanı koyar; metin alanın yer tutucusu ve adıdır.') },
+          { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches the search.', 'Aramayla hiçbir şey eşleşmediğinde görünür.') },
           { name: 'value', type: 'string | null', description: t('The selected value (controlled). `null` = nothing selected.', 'Seçili değer (kontrollü). `null` = seçim yok.') },
           { name: 'defaultValue', type: 'string | null', description: t('The starting value when the select keeps its own state.', 'Seçim kutusu kendi durumunu tutarken başlangıç değeri.') },
           { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
@@ -3502,7 +3514,7 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
-    version: '3.4.29',
+    version: '3.4.32',
     date: '2026-12-23',
     title: t('Slide to Confirm stands on UI SDK\'s Slider.', 'Slide to Confirm artık UI SDK\'nın Slider\'ı üstünde.'),
     changes: [
@@ -3513,6 +3525,50 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'Slide to Confirm takes its keyboard, focus and ARIA from UI SDK\'s Slider: a native range input lies unseen over the track, which a phone\'s screen reader can move with its own gestures. It looks and moves as before, but now needs `@ui-sdk/core` and `@ui-sdk/react`; the install command adds them. Page Up and Page Down move it in fifths (they were quarters), and a disabled `<fieldset>` around it disables it. If you call `pullPage` or `sweepFrom` with the slide, update `glass-sweep.ts` with it.',
           'Slide to Confirm klavyesini, odağını ve ARIA\'sını UI SDK\'nın Slider\'ından alıyor: rayın üstünde görünmeyen yerel bir range input duruyor ve telefonun ekran okuyucusu onu kendi hareketleriyle oynatabiliyor. Görünüm ve hareket aynı; ama artık `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyuyor, kurulum komutu onları ekliyor. Page Up ve Page Down beşte bir oynatıyor (eskiden dörtte birdi) ve çevresindeki devre dışı bir `<fieldset>` onu da devre dışı bırakıyor. `pullPage` ya da `sweepFrom`\'a kaydırmayı veriyorsan `glass-sweep.ts` dosyasını da birlikte güncelle.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.31',
+    date: '2026-12-23',
+    title: t('Keyboard focus shows in Accordion, Dialog, Popover, Toast, Search and Input too.', 'Klavye odağı Accordion, Dialog, Popover, Toast, Search ve Input içinde de görünüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Tab onto an Accordion heading, or onto a button inside a Dialog, a Popover, a Toast, Search or Input, and the blue outline marks it. The class that hides the browser\'s own outline had been hiding this one with it. A click or a tap on them still draws no outline.',
+          'Bir Accordion başlığına ya da Dialog, Popover, Toast, Search veya Input içindeki bir düğmeye Tab ile gelince mavi çerçeve onu gösteriyor. Tarayıcının kendi çerçevesini gizleyen sınıf bunu da gizliyordu. Tıklayınca ya da dokununca yine çerçeve çıkmıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.30',
+    date: '2026-12-23',
+    title: t('Buttons in a dialog keep their edges.', 'İletişim kutusundaki düğmeler kenarlarını koruyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'A button in a dialog or a popover could lose part of its glass where it lay over a button of the page behind it. Buttons still melt together within the same dialog. Thanks to MuChuan129.',
+          'İletişim kutusundaki ya da Popover içindeki bir düğme, arkadaki sayfada bir düğmenin üstüne geldiğinde camının bir kısmını kaybedebiliyordu. Aynı iletişim kutusundaki düğmeler hâlâ birbirine kavuşuyor. MuChuan129\'a teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.29',
+    date: '2026-12-23',
+    title: t('Select: search and groups for a long list.', 'Select: uzun listeler için arama ve gruplar.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'select',
+        text: t(
+          'Options take a `group` and stand under its name. `search` puts a field over the list that narrows it as you type, by an option\'s label or its group\'s name, and `empty` is what shows when nothing matches. Without them Select is as it was. Thanks to laulj.',
+          'Seçenekler `group` alır ve adının altında durur. `search` listenin üstüne, yazdıkça onu seçeneğin etiketine ya da grubunun adına göre daraltan bir alan koyar; hiçbir şey eşleşmezse `empty` görünür. Bunlar verilmezse Select eskisi gibidir. laulj\'a teşekkürler.',
         ),
       },
     ],
