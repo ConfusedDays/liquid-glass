@@ -379,8 +379,8 @@ export function Hero() {
       {
         type: 'p',
         text: t(
-          'The kit draws three kinds of glass. `hybrid`, the default, is frosted and calm in the middle, so text reads on it, with a clear rim that bends what is behind it; its light comes from the side the pointer is on. On a dark page its light is that of `liquid`. `liquid` is clear all through, with a bright rim. `frosted` is milky to its edge, and is what a Card is made of by default; a Card can also be `clear`. The lens that moves over Tabs and Tab Bar is clear on `hybrid` and `liquid`. Only the glass changes; motion, keyboard and props stay the same. Set it once for the whole app, or give one component its own `surface`: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search and Input take it. What opens out of them keeps its own frosted glass in Card\'s frame, as Dialog does, and the other components have one glass. `tint`, `blur` and `optics` belong to `liquid`: a component you give one of them stays `liquid`, unless its `surface` or a provider says otherwise. The optics of `frosted`, which `hybrid` builds on, are ported from the open-source `unzoid/liquid-glass` (MIT).',
-          'Kit üç tür cam çizer. Varsayılan `hybrid` ortada buzlu ve sakindir, bu yüzden üstünde yazı okunur; kenarı berraktır ve arkasını büker. Işığı imlecin olduğu yandan gelir. Koyu sayfada ışığı `liquid` camının ışığıdır. `liquid` baştan sona berraktır, kenarı parlaktır. `frosted` kenarına kadar sütlüdür ve Card\'ın varsayılan camıdır; Card ayrıca `clear` olabilir. Tabs ve Tab Bar\'ın üstünde gezen mercek `hybrid` ve `liquid` camda berraktır. Yalnız cam değişir; hareket, klavye ve prop\'lar aynı kalır. Bütün uygulama için bir kez ver ya da tek bir bileşene kendi `surface` değerini ver: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search ve Input alıyor. Bunlardan açılan yüzeyler, Dialog gibi, kendi buzlu camında kalır ve Card\'ın çerçevesini taşır; öteki bileşenlerin tek bir camı var. `tint`, `blur` ve `optics` `liquid` içindir: bunlardan birini verdiğin bileşen, kendi `surface` değeri ya da bir sağlayıcı başka bir şey demedikçe `liquid` kalır. `hybrid`\'in de üzerine kurulduğu `frosted` yüzeyinin optiği açık kaynak `unzoid/liquid-glass` projesinden (MIT) taşındı.',
+          'The kit draws three kinds of glass. `hybrid`, the default, is frosted and calm in the middle, so text reads on it, with a clear rim that bends what is behind it; its light comes from the side the pointer is on. On a dark page its light is that of `liquid`. `liquid` is clear all through, with a bright rim. `frosted` is milky to its edge, and is what a Card is made of by default; a Card can also be `clear`. The lens that moves over Tabs is clear on `hybrid` and `liquid`; that of Tab Bar is `frosted` on `hybrid`, and its `lens` prop changes it. Only the glass changes; motion, keyboard and props stay the same. Set it once for the whole app, or give one component its own `surface`: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search and Input take it. What opens out of them keeps its own frosted glass in Card\'s frame, as Dialog does, and the other components have one glass. `tint`, `blur` and `optics` belong to `liquid`: a component you give one of them stays `liquid`, unless its `surface` or a provider says otherwise. The optics of `frosted`, which `hybrid` builds on, are ported from the open-source `unzoid/liquid-glass` (MIT).',
+          'Kit üç tür cam çizer. Varsayılan `hybrid` ortada buzlu ve sakindir, bu yüzden üstünde yazı okunur; kenarı berraktır ve arkasını büker. Işığı imlecin olduğu yandan gelir. Koyu sayfada ışığı `liquid` camının ışığıdır. `liquid` baştan sona berraktır, kenarı parlaktır. `frosted` kenarına kadar sütlüdür ve Card\'ın varsayılan camıdır; Card ayrıca `clear` olabilir. Tabs\'ın üstünde gezen mercek `hybrid` ve `liquid` camda berraktır; Tab Bar\'ınki `hybrid` camda `frosted`\'dır, `lens` prop\'uyla değişir. Yalnız cam değişir; hareket, klavye ve prop\'lar aynı kalır. Bütün uygulama için bir kez ver ya da tek bir bileşene kendi `surface` değerini ver: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search ve Input alıyor. Bunlardan açılan yüzeyler, Dialog gibi, kendi buzlu camında kalır ve Card\'ın çerçevesini taşır; öteki bileşenlerin tek bir camı var. `tint`, `blur` ve `optics` `liquid` içindir: bunlardan birini verdiğin bileşen, kendi `surface` değeri ya da bir sağlayıcı başka bir şey demedikçe `liquid` kalır. `hybrid`\'in de üzerine kurulduğu `frosted` yüzeyinin optiği açık kaynak `unzoid/liquid-glass` projesinden (MIT) taşındı.',
         ),
       },
       {
@@ -1104,17 +1104,26 @@ const [tab, setTab] = useState('home')
       {
         type: 'p',
         text: t(
-          'Press a tab and the selection comes to it and lifts into a lens that magnifies the icon and its word in the selected colour. Drag, and the lens follows, longer and thinner while it speeds up; let go, and it lands on the tab under the pointer. The bar swells a little under the press. Dragged past an end it stretches after the pointer, ever more slowly, and springs back when you let go. The arrow keys slide the selection without lifting it.',
-          'Bir sekmeye bas: seçim ona gelir ve ikonu ile sözcüğünü seçili renkte büyüten bir merceğe dönüşerek kalkar. Sürükleyince mercek peşinden gelir, hızlanırken uzayıp incelir; bırakınca işaretçinin altındaki sekmeye oturur. Çubuk basışın altında hafifçe şişer. Bir ucun ötesine sürüklenince işaretçinin peşinden gitgide yavaşlayarak esner, bırakınca geri yaylanır. Ok tuşları seçimi kaldırmadan kaydırır.',
+          'Press a tab and the selection comes to it and lifts into a lens that magnifies the icon and its word in the selected colour. Drag, and the lens follows, longer and thinner while it speeds up; let go, and it lands on the tab under the pointer. The bar swells a little under the press and lights up from where it landed, as a button does but more softly. Dragged past an end it stretches after the pointer, ever more slowly, and springs back when you let go. The arrow keys slide the selection without lifting it.',
+          'Bir sekmeye bas: seçim ona gelir ve ikonu ile sözcüğünü seçili renkte büyüten bir merceğe dönüşerek kalkar. Sürükleyince mercek peşinden gelir, hızlanırken uzayıp incelir; bırakınca işaretçinin altındaki sekmeye oturur. Çubuk basışın altında hafifçe şişer ve basılan yerden, bir buton gibi ama daha hafif ışıklanır. Bir ucun ötesine sürüklenince işaretçinin peşinden gitgide yavaşlayarak esner, bırakınca geri yaylanır. Ok tuşları seçimi kaldırmadan kaydırır.',
         ),
       },
       {
         type: 'p',
         text: t(
-          'The motion, its numbers and the way the lens bends the bar are those of the tab bar in moerat\'s Liquid Glass (`unzoid/liquid-glass` on GitHub, MIT), taken from its source. The glass, its light, rim and shadow, is this kit\'s own.',
-          'Hareket, sayıları ve merceğin çubuğu kırma biçimi moerat\'ın Liquid Glass\'ındaki tab bar\'a ait (GitHub\'da `unzoid/liquid-glass`, MIT); kaynağından alındı. Cam ise ışığı, kenarı ve gölgesiyle bu kitin kendisinin.',
+          'The motion, its numbers and the way the lens bends the bar are those of the tab bar in moerat\'s Liquid Glass (`unzoid/liquid-glass` on GitHub, MIT), taken from its source, and so is the light of its `frosted` lens. The bar\'s glass and the `liquid` lens are this kit\'s own.',
+          'Hareket, sayıları ve merceğin çubuğu kırma biçimi moerat\'ın Liquid Glass\'ındaki tab bar\'a ait (GitHub\'da `unzoid/liquid-glass`, MIT); kaynağından alındı; `frosted` merceğinin ışığı da öyle. Çubuğun camı ve `liquid` mercek bu kitin kendisinin.',
         ),
       },
+      h('The lens', 'Mercek'),
+      {
+        type: 'p',
+        text: t(
+          'The lens has two glasses. `frosted`, the default, is lit from above like the bar, with a fine line and a soft shadow round it. `lens="liquid"` is the kit\'s own clear glass, with a bright rim. A bar with `surface="liquid"` lifts the `liquid` lens unless you say otherwise.',
+          'Merceğin iki camı var. Varsayılan `frosted`, çubuk gibi yukarıdan ışık alır; çevresinde ince bir çizgi ve yumuşak bir gölge vardır. `lens="liquid"` kitin kendi berrak camıdır, kenarı parlaktır. `surface="liquid"` verilen çubuk, sen başka bir şey demedikçe `liquid` merceği kaldırır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-tab-bar-lens', title: t('Two lenses', 'İki mercek') },
       h('Placing it', 'Yerleştirmek'),
       {
         type: 'p',
@@ -1133,6 +1142,7 @@ const [tab, setTab] = useState('home')
           { name: 'onValueChange', type: '(value) => void', description: t('Called with the new value, when the press is let go.', 'Basış bırakılınca yeni değerle çağrılır.') },
           { name: 'aria-label', type: 'string', description: t('Required: names the bar for screen readers.', 'Zorunlu: çubuğu ekran okuyuculara adlandırır.') },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint`, `blur` ya da `optics` verirsen `liquid`.') },
+          { name: 'lens', type: "'frosted' | 'liquid'", default: "'frosted'", description: t('The glass of the lens the selection lifts into. On a `liquid` bar the default is `liquid`.', 'Seçimin dönüştüğü merceğin camı. `liquid` bir çubukta varsayılan `liquid`\'dir.') },
           { name: 'tint', type: 'number', default: '0.6', description: t('How much of the glass\'s own colour covers what is behind the bar (0–1). With neither this nor `blur`, a bar over text covers 0.85 and blurs by 3 px, as Card does.', 'Camın kendi renginin çubuğun arkasını ne kadar örttüğü (0–1). Ne bu ne `blur` verilirse, yazının üstündeki çubuk Card gibi 0.85 örter ve 3 px bulanıklaştırır.') },
           { name: 'blur', type: 'number', default: '0', description: t('How much the bar frosts what is behind it, in px.', 'Çubuğun arkasını ne kadar buzladığı, px.') },
           { name: 'live', type: 'boolean', default: 'false', description: t('Read the page on every frame, for something that moves behind the bar by itself.', 'Çubuğun arkasında kendi kendine hareket eden bir şey varsa sayfayı her karede okur.') },
@@ -3680,6 +3690,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '4.0.2',
+    date: '2026-12-24',
+    title: t('Tab Bar\'s lens is frosted, and you can choose it.', 'Tab Bar\'ın merceği artık buzlu camdan ve seçilebiliyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'tab-bar',
+        text: t(
+          'On the default `hybrid` glass, the lens of Tab Bar is now the one of `frosted`: lit from above to go with the bar, with a fine line and a soft shadow round it. The new `lens` prop chooses: `lens="liquid"` keeps the clear lens with the bright rim it had.',
+          'Varsayılan `hybrid` camda Tab Bar\'ın merceği artık `frosted` camınki: çubukla uyumlu biçimde yukarıdan ışık alır, çevresinde ince bir çizgi ve yumuşak bir gölge vardır. Yeni `lens` prop\'u seçtirir: `lens="liquid"` eski parlak kenarlı berrak merceği korur.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'tab-bar',
+        text: t(
+          'A press lights the bar of Tab Bar as it lights a button, only more softly: the light comes up where the press lands, stays while it is held and fades as it spreads.',
+          'Basınca Tab Bar\'ın çubuğu bir buton gibi, ama daha hafif ışıklanır: ışık basılan yerde belirir, basılı tutuldukça kalır ve yayılarak söner.',
+        ),
+      },
+    ],
+  },
   {
     version: '4.0.1',
     date: '2026-12-23',

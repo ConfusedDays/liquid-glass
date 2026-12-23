@@ -887,9 +887,39 @@ const [tab, setTab] = useState('home')
 
 ## Motion
 
-Press a tab and the selection comes to it and lifts into a lens that magnifies the icon and its word in the selected colour. Drag, and the lens follows, longer and thinner while it speeds up; let go, and it lands on the tab under the pointer. The bar swells a little under the press. Dragged past an end it stretches after the pointer, ever more slowly, and springs back when you let go. The arrow keys slide the selection without lifting it.
+Press a tab and the selection comes to it and lifts into a lens that magnifies the icon and its word in the selected colour. Drag, and the lens follows, longer and thinner while it speeds up; let go, and it lands on the tab under the pointer. The bar swells a little under the press and lights up from where it landed, as a button does but more softly. Dragged past an end it stretches after the pointer, ever more slowly, and springs back when you let go. The arrow keys slide the selection without lifting it.
 
-The motion, its numbers and the way the lens bends the bar are those of the tab bar in moerat's Liquid Glass (`unzoid/liquid-glass` on GitHub, MIT), taken from its source. The glass, its light, rim and shadow, is this kit's own.
+The motion, its numbers and the way the lens bends the bar are those of the tab bar in moerat's Liquid Glass (`unzoid/liquid-glass` on GitHub, MIT), taken from its source, and so is the light of its `frosted` lens. The bar's glass and the `liquid` lens are this kit's own.
+
+## The lens
+
+The lens has two glasses. `frosted`, the default, is lit from above like the bar, with a fine line and a soft shadow round it. `lens="liquid"` is the kit's own clear glass, with a bright rim. A bar with `surface="liquid"` lifts the `liquid` lens unless you say otherwise.
+
+### Two lenses
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Home03Icon, Mail01Icon, Search01Icon, UserIcon } from '@hugeicons/core-free-icons'
+
+import { GlassTabBar } from '@/components/liquid-glass/glass-tab-bar'
+
+const items = [
+  { value: 'home', label: 'Home', icon: <HugeiconsIcon icon={Home03Icon} /> },
+  { value: 'search', label: 'Search', icon: <HugeiconsIcon icon={Search01Icon} /> },
+  { value: 'inbox', label: 'Inbox', icon: <HugeiconsIcon icon={Mail01Icon} /> },
+  { value: 'profile', label: 'Profile', icon: <HugeiconsIcon icon={UserIcon} /> },
+] as const
+
+// The same bar twice; only the lens differs, so press or drag to see it.
+export default function Demo() {
+  return (
+    <div className="flex w-full max-w-xl flex-col items-center gap-14 py-14">
+      <GlassTabBar items={items} aria-label="Frosted lens" />
+      <GlassTabBar items={items} aria-label="Liquid lens" lens="liquid" />
+    </div>
+  )
+}
+```
 
 ## Placing it
 
@@ -905,6 +935,7 @@ The panels come before the bar in the page, and `className` places the bar: pinn
 | `onValueChange` | `(value) => void` | — | Called with the new value, when the press is let go. |
 | `aria-label` | `string` | — | Required: names the bar for screen readers. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`. |
+| `lens` | `'frosted' \| 'liquid'` | `'frosted'` | The glass of the lens the selection lifts into. On a `liquid` bar the default is `liquid`. |
 | `tint` | `number` | `0.6` | How much of the glass's own colour covers what is behind the bar (0–1). With neither this nor `blur`, a bar over text covers 0.85 and blurs by 3 px, as Card does. |
 | `blur` | `number` | `0` | How much the bar frosts what is behind it, in px. |
 | `live` | `boolean` | `false` | Read the page on every frame, for something that moves behind the bar by itself. |

@@ -331,7 +331,9 @@ export type GlassView = {
    * hears the press and the keys itself: a view only says what it is.
    */
   button?: boolean
-  /** With `button`: the element a press must land in, when it is not the glass's host. */
+  /** A surface that takes a button's light under a press (GLOW), this much of it (0–1), and is no button otherwise: it does not melt into its neighbours (GlassTabBar's bar). */
+  flash?: number
+  /** With `button` or `flash`: the element a press must land in, when it is not the glass's host. */
   pressArea?: Element
   /**
    * `false`: this surface does not take the engine's light around a choice pressed in it (see the
@@ -435,6 +437,8 @@ export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: 
  *   every surface (a menu, a submenu, a card with rows); the lists of a Select, a Dropdown Menu
  *   and a Popover bring the same light themselves (theirs leaves with the surface) and say
  *   `choices: false`.
+ * - A surface pressed as one control takes a share of a button's GLOW too, and says how much (`flash`): the bar of
+ *   a GlassTabBar, whose tabs have no glass of their own.
  * - A button takes LIGHT too, beneath its GLOW. No light follows the pointer, and a pointer that
  *   only rests on the glass lights nothing.
  * - A button that swells by itself at the end of something (GlassLayer's `pulse`: an action that
@@ -2723,7 +2727,8 @@ function createEngine(): GlassEngine | null {
     // (A surface takes the wide set of values, whatever its own shape.)
     f.small = choice ? 0 : 1 - smooth(2, 2.4, (on ?? host).offsetWidth / Math.max(f.height, 1))
     const tune = flashTune(f.small, f.brief)
-    f.level = Math.min(Math.max(f.glow.x, 0) + (choice ? tune.select : 1), tune.stack)
+    const share = v.button === true ? 1 : (v.flash ?? 1)
+    f.level = Math.min(Math.max(f.glow.x, 0) + (choice ? tune.select : share), tune.stack * share)
     f.hold = tune.hold
     wake()
     return f
@@ -3921,13 +3926,14 @@ function createEngine(): GlassEngine | null {
       for (const v of views) {
         const host = hostOf(v)
         if (!host || host.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue
-        if (v.button === true ? !(v.pressArea ?? host).contains(e.target) : !chosen || v.choices === false || !v.visible || !host.contains(chosen)) continue
+        const button = v.button === true || !!v.flash
+        if (button ? !(v.pressArea ?? host).contains(e.target) : !chosen || v.choices === false || !v.visible || !host.contains(chosen)) continue
         if (!hitHost || hitHost.contains(host)) {
           hit = v
           hitHost = host
         }
       }
-      const f = hit && flash(hit, e.clientX, e.clientY, hit.button === true ? undefined : (chosen ?? undefined))
+      const f = hit && flash(hit, e.clientX, e.clientY, hit.button === true || hit.flash ? undefined : (chosen ?? undefined))
       if (f) f.by = e.pointerId
     },
     { passive: true, capture: true },

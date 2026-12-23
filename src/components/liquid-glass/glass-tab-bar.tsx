@@ -21,11 +21,15 @@
 // longer and thinner the faster it goes. The bar swells under the press, and dragged past either
 // end it stretches after the pointer and springs back when let go. The motion is moerat's Liquid
 // Glass's, in `glass-tab-bar-motion.ts`, and so is the way the lens bends (`tabLens` in the engine's
-// shader); the glass, its light, rim and shadow, is this kit's.
+// shader); the bar's glass, its light, rim and shadow, is this kit's.
 //
 // Two glasses: the bar is a GlassLayer, a surface that holds still but for that stretch, and the
 // lens a view of its own over it. It bends two pictures, each its own way: the page with the bar as
 // it was drawn on that very frame, and the tabs in the selected colour. Both are moved on the engine's frame.
+//
+// The lens has two glasses, `lens`: `frosted`, lit from above to go with a frosted bar, with a fine
+// line and a soft shadow round it, and `liquid`, the kit's own clear glass with its bright rim.
+// A bar of `hybrid` or `frosted` lifts the first, a `liquid` one the second, unless you say.
 //
 // Behaviour comes from UI SDK's Tabs: one tab stop, the arrow keys, Home and End, and each tab
 // tied to its panel. Needs @ui-sdk/core and @ui-sdk/react. Without WebGL2 or with reduced motion
@@ -50,6 +54,8 @@ export type GlassTabBarItem<T extends string> = {
   disabled?: boolean
 }
 
+export type GlassTabBarLens = 'frosted' | 'liquid'
+
 export type GlassTabBarProps<T extends string> = {
   items: readonly GlassTabBarItem<T>[]
   value?: NoInfer<T>
@@ -59,6 +65,8 @@ export type GlassTabBarProps<T extends string> = {
   'aria-label': string
   /** Which glass: the kit's own `liquid`, the milky `frosted`, or `hybrid`, frosted with a clear rim and a light that follows the pointer (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid` (`liquid` where you tint or tune the glass yourself). */
   surface?: GlassSurface
+  /** The glass of the lens the selection lifts into: `frosted`, lit from above with a fine line round it, or `liquid`, the kit's own clear glass with a bright rim. Default: `frosted` on a `hybrid` or `frosted` bar, `liquid` on a `liquid` one. */
+  lens?: GlassTabBarLens
   /** How much of the glass's own colour covers what is behind the bar (0–1, default 0.6). */
   tint?: number
   /** How much the bar frosts what is behind it, in px like CSS `blur()` (default 0: sharp). */
@@ -74,8 +82,10 @@ export type GlassTabBarProps<T extends string> = {
   children?: ReactNode
 }
 
-/** The kit's own glass, as Button Group wears it. The lens takes the light of a press: lit from the bar, half the row would go white. */
+/** The kit's own glass, as Button Group wears it. A press lights the bar as it lights a button, only less (FLASH, of the engine's GLOW); the soft white light under it (LIGHT) is the lens's: lit from the bar, half the row would go white. */
 const OPTICS: GlassOptics = { pointerLight: false }
+/** This much of a button's light under a press: the bar is long, and at the whole of it the row turns grey on a dark page. */
+const FLASH = 0.25
 /** The lens is shaded as Tabs' lens is when it is open (GlassLens): this share of the shader's first lens. */
 const SHADE = (80 * 1.35) / 120
 
@@ -91,7 +101,7 @@ const PAD = { x: 32, top: 20, bottom: 44 }
 /** From here on the lens covers what is under it, and the tabs read as unchosen around it. */
 const COVERS = 0.25
 /** Runs the lens and the bar's stretch on the host (the tab list). */
-function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject<HTMLSpanElement | null>, canvasRef: RefObject<HTMLCanvasElement | null>, index: number, count: number, live: boolean, glass: GlassSurface) {
+function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject<HTMLSpanElement | null>, canvasRef: RefObject<HTMLCanvasElement | null>, index: number, count: number, live: boolean, lensGlass: GlassTabBarLens) {
   const selectRef = useRef<((i: number) => void) | null>(null)
   const liveRef = useRef(live)
   liveRef.current = live
@@ -260,8 +270,7 @@ function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject
           hy: h / 2,
           radius: 999,
           bodyX: 0,
-          // (On `hybrid` the lens is the kit's own clear glass; the bar under it has the face.)
-          face: glass === 'frosted' ? faceOf(glass, lens.w, h, host.dataset.glassTone === 'dark') : undefined,
+          face: lensGlass === 'frosted' ? faceOf(lensGlass, lens.w, h, host.dataset.glassTone === 'dark') : undefined,
           bevel: 62 * SHADE,
           shadow: 0.12,
           shadowSoftness: 34 * SHADE,
@@ -447,20 +456,20 @@ function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject
       removeEventListener('scroll', onScroll, { capture: true })
       selectRef.current = null
     }
-  }, [hostRef, pillRef, canvasRef, count, glass])
+  }, [hostRef, pillRef, canvasRef, count, lensGlass])
 
   useEffect(() => {
     selectRef.current?.(index)
   }, [index])
 }
 
-function Bar<T extends string>({ items, value, surface, tint, blur, optics, live = false, 'aria-label': label }: Pick<GlassTabBarProps<T>, 'items' | 'surface' | 'tint' | 'blur' | 'optics' | 'live' | 'aria-label'> & { value: T | null }) {
+function Bar<T extends string>({ items, value, surface, lens, tint, blur, optics, live = false, 'aria-label': label }: Pick<GlassTabBarProps<T>, 'items' | 'surface' | 'lens' | 'tint' | 'blur' | 'optics' | 'live' | 'aria-label'> & { value: T | null }) {
   const host = useRef<HTMLDivElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const glass = useGlassSurface(surface, tint === undefined && blur === undefined && !optics ? DEFAULT_SURFACE : 'liquid') // (A tint, a frost or optics of yours are those of `liquid`.)
   const index = items.findIndex((item) => item.value === value)
-  useTabBar(host, pill, canvas, index, items.length, live, glass)
+  useTabBar(host, pill, canvas, index, items.length, live, lens ?? (glass === 'liquid' ? 'liquid' : 'frosted'))
   const column = `(100% - ${2 * ROW_IN}px) / ${items.length}`
   return (
     <TabsList
@@ -471,7 +480,7 @@ function Bar<T extends string>({ items, value, surface, tint, blur, optics, live
       style={{ padding: `4px ${ROW_IN}px` }}
     >
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer surface={glass} floating tint={tint} blur={blur} live={live} swell={false} slack={{ x: 40, y: 40, fixedWidth: true }} optics={optics ? { ...OPTICS, ...optics } : OPTICS} />
+      <GlassLayer surface={glass} floating tint={tint} blur={blur} live={live} swell={false} flash={FLASH} slack={{ x: 40, y: 40, fixedWidth: true }} optics={optics ? { ...OPTICS, ...optics } : OPTICS} />
       {/* The resting selection. Its width is a variable, so that the motion can write `width` and take it away again. While it moves its place is written by the motion, and it fades as the lens takes over. */}
       <span
         ref={pill}

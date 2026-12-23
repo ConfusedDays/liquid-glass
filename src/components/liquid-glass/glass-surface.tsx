@@ -14,8 +14,8 @@
 // white (black on a dark page), and the light comes from straight above.
 // `hybrid` is both: the body, the tones and the light of `frosted`, with a rim as clear as the
 // kit's own, which bends what is behind it; and its light comes from the side the pointer is on.
-// What moves over it, the lens of Tabs and Tab Bar, is the clear glass of `liquid`,
-// and on a dark page the light on the glass is that of `liquid`, and a Card is its Card, line and all.
+// The lens that moves over Tabs is the clear glass of `liquid`, that of Tab Bar is `frosted`'s
+// (its `lens` says otherwise), and on a dark page the light on the glass is that of `liquid`, and a Card is its Card, line and all.
 //
 // A Card can also be `clear`: no frost and no tone at all, only the bend, a split of the colours
 // at the rim, and the light. It is the other material of the same source, and what a Card may be
