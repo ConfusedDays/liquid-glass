@@ -908,6 +908,8 @@ export function GlassSlideToConfirm({
       nudged = true
       // The press focuses the slider, as one on a native range does (the browser would focus what is under it).
       e.preventDefault()
+      // Focus given by a script counts as the keyboard's in some browsers: this keeps its outline away.
+      root.dataset.touched = ''
       root.querySelector('input')?.focus({ preventScroll: true })
       input = 'drag'
       finger = e.pointerId
@@ -922,6 +924,8 @@ export function GlassSlideToConfirm({
       startLens()
       wake()
     }
+    // The first key pressed anywhere brings the focus outline back.
+    const onAnyKey = () => void delete root.dataset.touched
     // The arrow keys, Page Up and Down, Home and End are the Slider's (`sendTo`): these two are ours.
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== ' ' && e.key !== 'Enter') return
@@ -985,6 +989,7 @@ export function GlassSlideToConfirm({
     root.addEventListener('pointerup', onUp)
     root.addEventListener('pointercancel', onUp)
     root.addEventListener('keydown', onKeyDown)
+    document.addEventListener('keydown', onAnyKey, true)
     root.addEventListener('keyup', onKeyUp)
     root.addEventListener('focusout', letGo)
     const io = new IntersectionObserver(([entry]) => {
@@ -1031,6 +1036,7 @@ export function GlassSlideToConfirm({
       root.removeEventListener('pointerup', onUp)
       root.removeEventListener('pointercancel', onUp)
       root.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('keydown', onAnyKey, true)
       root.removeEventListener('keyup', onKeyUp)
       root.removeEventListener('focusout', letGo)
       root.style.cursor = ''
@@ -1066,7 +1072,7 @@ export function GlassSlideToConfirm({
       data-glass-host=""
       data-glass-value="0"
       data-state={state}
-      className={`relative isolate block w-full cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3291FF] data-[readonly]:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}
+      className={`relative isolate block w-full cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 select-none not-data-[touched]:has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3291FF] data-[readonly]:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}
     >
       <GlassStyles />
       {/* The range input that takes the focus. It covers the track, so a finger exploring the screen
