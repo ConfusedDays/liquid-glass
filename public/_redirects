@@ -50,3 +50,13 @@
 # The introduction lives at /docs itself; its Markdown is /docs/introduction.md.
 /docs/introduction /docs 301
 /tr/docs/introduction /tr/docs 301
+
+# Calendar was up for an hour and taken off: Cloudflare goes on serving a removed page from its cache.
+# (The last two lead to nothing on purpose: a 404.)
+/docs/calendar /docs 302
+/docs/calendar/ /docs 302
+/tr/docs/calendar /tr/docs 302
+/tr/docs/calendar/ /tr/docs 302
+/docs/calendar.md /docs/removed.md 302
+/tr/docs/calendar.md /tr/docs/removed.md 302
+/r/calendar.json /r/removed.json 302

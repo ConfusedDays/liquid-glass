@@ -72,7 +72,7 @@ const TIMED_DRAWDOM = {
 
 /** Something that moves by itself behind the lean, near the slide: the lean takes its picture again every 120 ms. */
 const MOVING = `(() => {
-  const s = document.querySelector('[role="slider"]').getBoundingClientRect()
+  const s = document.querySelector(':is([data-glass-value],[role="slider"])').getBoundingClientRect()
   const el = document.createElement('div')
   el.id = '__moving'
   el.style.cssText = 'position:absolute;left:' + (s.left + 20) + 'px;top:' + (s.top + scrollY - 150) + 'px;width:80px;height:80px;border-radius:40px;background:#2f6bff;z-index:0'
@@ -84,7 +84,7 @@ const ease = (t) => t * t * (3 - 2 * t)
 
 /** Where the thumb is, once it has stood still for a moment (the slide's idle nudge moves it every 4.2 s). */
 export const THUMB_AT_REST = `(async () => {
-  const s = document.querySelector('[role="slider"]')
+  const s = document.querySelector(':is([data-glass-value],[role="slider"])')
   const t = s.querySelector('[data-glass-slide="thumb"]')
   let last = null
   for (let i = 0; i < 100; i++) {
@@ -99,7 +99,7 @@ export const THUMB_AT_REST = `(async () => {
 
 /** Pull the slide to its end with a finger, and wait for the page to have turned. */
 async function slideOnce(tab) {
-  await tab.waitFor(`!!document.querySelector('[role="slider"] [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
+  await tab.waitFor(`!!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
   await sleep(scenario === 'moving' ? 600 : 0)
   if (scenario === 'moving') await tab.evaluate(MOVING)
   // A scripted touch on a slowed page is now and then not taken by the slide (its pointer capture
@@ -117,7 +117,7 @@ async function slideOnce(tab) {
     }
     await sleep(150)
     await tab.touch('touchEnd')
-    const moved = await tab.evaluate(`__probe.marks.some((m) => m.name === 'lean-in') || Number(document.querySelector('[role="slider"]')?.getAttribute('aria-valuenow')) > 0`)
+    const moved = await tab.evaluate(`__probe.marks.some((m) => m.name === 'lean-in') || Number(((s) => s?.getAttribute('data-glass-value') ?? s?.getAttribute('aria-valuenow'))(document.querySelector(':is([data-glass-value],[role="slider"])'))) > 0`)
     if (moved) break
     if (attempt >= 6) throw new Error('the slide never took the touch')
     process.stdout.write(` (touch not taken, again)`)
@@ -126,7 +126,7 @@ async function slideOnce(tab) {
   try {
     await tab.waitFor(`__probe.marks.some((m) => m.name === 'wave-out')`, 40000)
   } catch (e) {
-    const state = await tab.evaluate(`({ marks: __probe.marks.map((m) => m.name).join(' '), path: location.pathname, value: document.querySelector('[role="slider"]')?.getAttribute('aria-valuenow'), sweep: document.documentElement.hasAttribute('data-sweep'), canvases: document.querySelectorAll('canvas[data-sweep-band], canvas[data-glass-gather]').length })`).catch(() => null)
+    const state = await tab.evaluate(`({ marks: __probe.marks.map((m) => m.name).join(' '), path: location.pathname, value: ((s) => s?.getAttribute('data-glass-value') ?? s?.getAttribute('aria-valuenow'))(document.querySelector(':is([data-glass-value],[role="slider"])')), sweep: document.documentElement.hasAttribute('data-sweep'), canvases: document.querySelectorAll('canvas[data-sweep-band], canvas[data-glass-gather]').length })`).catch(() => null)
     console.error(`\nno turn: ${JSON.stringify(state)}`)
     throw e
   }
@@ -162,7 +162,7 @@ async function runOnce(base, offName) {
     }
     const tab = await openTab(browser, { inject: [PROBE], patch, phone: device ? null : desktop ? DESKTOP : PHONE })
     await tab.goto(`${base}${theme ? page : '/'}`)
-    await tab.waitFor(theme ? READY : `!!document.querySelector('[role="slider"]')`)
+    await tab.waitFor(theme ? READY : `!!document.querySelector(':is([data-glass-value],[role="slider"])')`)
     // The entrance plays once a session (2.8 s); then the page is still.
     await sleep(3500)
     if (!device) await tab.throttle()
@@ -175,7 +175,7 @@ async function runOnce(base, offName) {
       else if (i > 0) {
         // (A switch that keeps the page from turning leaves it where it was: it is loaded again.)
         await tab.evaluate(`location.pathname === '/' ? location.reload() : history.back()`)
-        await tab.waitFor(`location.pathname === '/' && !!document.querySelector('[role="slider"] [data-glass-slide="thumb"]')`)
+        await tab.waitFor(`location.pathname === '/' && !!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]')`)
         await sleep(3000)
       }
       let dump

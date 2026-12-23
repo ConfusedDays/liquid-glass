@@ -167,7 +167,7 @@ const PROBE = `(() => {
 })()`
 
 const THUMB = `(async () => {
-  const s = document.querySelector('[role="slider"]')
+  const s = document.querySelector(':is([data-glass-value],[role="slider"])')
   const t = s.querySelector('[data-glass-slide="thumb"]')
   let last = null
   for (let i = 0; i < 100; i++) { const b = t.getBoundingClientRect(); if (last && Math.abs(b.left - last.left) < 0.3) break; last = b; await new Promise((r) => setTimeout(r, 90)) }
@@ -197,7 +197,7 @@ try {
   const move = async (x, y) => { lastXY = [x, y]; await press('touchMove', x, y) }
   const up = async () => { await press('touchEnd', lastXY[0], lastXY[1]) }
   await tab.goto(`${url}/`)
-  await tab.waitFor(`!!document.querySelector('[role="slider"]')`)
+  await tab.waitFor(`!!document.querySelector(':is([data-glass-value],[role="slider"])')`)
   await sleep(4500)
   // the slide pulled most of the way and back, twice, slowly: frames where the lean shows nothing, a part, all
   for (let n = 0; n < 2; n++) {

@@ -445,6 +445,8 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json
 ```
 
+The button itself (no second press while the action runs, the busy state, focus, a disabled `<fieldset>`) is UI SDK's Button, so Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
 ## Usage
 
 ```tsx
@@ -556,13 +558,14 @@ This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onActi
 | `material` | `'clear' \| 'tinted'` | `'clear'` | As on GlassButton. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height 32, 40 or 48 px. |
-| `…rest` | `button attributes` | — | Passed to the `<button>` (not `onClick`: use `onAction`). |
+| `…rest` | `UI SDK Button props` | — | Passed to UI SDK's Button and on to the `<button>`: `disabled`, `focusableWhenDisabled`, `type`, `ref` and any attribute (not `onClick`: use `onAction`). |
 
 ## Accessibility
 
 - A real `<button>`; Enter and Space run the action.
 - Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.
-- A `role="status"` region announces the pending and success labels.
+- While it is pending or done a press does nothing: `onAction` does not run again and, with `type="submit"`, its form is not sent again.
+- A `role="status"` region announces the pending, success and error labels.
 - With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.
 
 Source: https://liquidglass.onemorethink.dev/docs/action-button
@@ -1284,6 +1287,8 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slide-to-confirm.json
 ```
 
+The behaviour (the native range input that takes the focus, the arrow keys, a screen reader's own gestures, ARIA) comes from UI SDK's Slider, so Slide to Confirm needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
 ## Usage
 
 ```tsx
@@ -1356,9 +1361,9 @@ Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is th
 
 ## Accessibility
 
-- A real `role="slider"` named by its label, with `aria-valuenow` kept in step with the thumb.
-- Arrow keys move the thumb in tenths, Page Up and Page Down in quarters, Home returns it and End confirms. Holding Space or Enter glides it to the end; letting go early springs it back.
-- A `role="status"` region announces the pending, success and error labels. While pending or confirmed the slider is `aria-disabled`.
+- A native range input named by the instruction, over the whole track: a phone's screen reader finds it anywhere on it and moves it with its own gestures. Its value is where the slide was sent: a step, the end, or back at the start.
+- Arrow keys move the thumb in tenths, Page Up and Page Down in fifths, Home returns it and End confirms. Holding Space or Enter glides it to the end; letting go early springs it back.
+- A `role="status"` region announces the pending, success and error labels. While pending or confirmed the slider keeps the focus and is `aria-readonly`.
 - Success is never colour alone: the chevron becomes a check and the label is written beside it.
 - Vertical page scroll still works over the control on touch. With reduced motion each state shows at once.
 
@@ -1741,6 +1746,7 @@ export default function Demo() {
 - A native range input does the work: arrow keys, Home, End and Page Up / Down, and screen readers announce the value.
 - The `label` names the input.
 - With reduced motion the glass follows without springs.
+- Without WebGL2 it is a plain track with a white thumb.
 
 Source: https://liquidglass.onemorethink.dev/docs/slider
 
@@ -1828,6 +1834,7 @@ export default function Demo() {
 - A `<button role="switch">` with `aria-checked`: Space and Enter flip it.
 - The `label` is a real `<label>` tied to the button.
 - With reduced motion the knob simply jumps.
+- Without WebGL2 it is a plain track with a white knob.
 
 Source: https://liquidglass.onemorethink.dev/docs/switch
 
@@ -1920,6 +1927,7 @@ export default function Demo() {
 - A `<button role="checkbox">` with `aria-checked`: Space toggles it.
 - The `label` is a real `<label>` tied to the button.
 - With reduced motion the mark and the cap change without springs.
+- Without WebGL2 it is a plain box with its mark.
 
 Source: https://liquidglass.onemorethink.dev/docs/checkbox
 
@@ -1974,6 +1982,7 @@ export default function Demo() {
 **Use it for**
 
 - Picking one option from a short list that should stay out of the way until asked for.
+- A long list, with `search` and `group`: it is found by typing and scanned by its headings.
 - A form field: the value is submitted under `name`.
 
 **Not for**
@@ -2009,6 +2018,54 @@ const [speed, setSpeed] = useState<string | null>(null)
 ```
 
 Opening, the list swells out of the whole button, the neck between them stretches and snaps, both halves take the jolt and the options arrive one after another. Closing is the opening played backwards, frame for frame; reopen it on the way and it carries on from there. The button wears Button's glass, with its light and shadow. Once the neck lets go, the list settles into a frosted glass of its own in Card's frame: light along its rim, a thin dark line outside it, and a soft shadow that lifts it off the page. The glass is clear, so it needs something behind it to bend.
+
+## A long list
+
+Give the options a `group` and they stand under its name; keep the options of one group next to each other. `search` puts a field over the list, and its text is the field's placeholder and its name. Typing narrows the list by an option's label or its group's name; case and accents are compared by the rules of the browser's language. The letters that match stand out, a group with nothing left goes, and `empty` is what shows when nothing matches. The two work apart as well.
+
+### Search and groups
+
+```tsx
+import { useState } from 'react'
+
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+
+const cities = {
+  Türkiye: ['Ankara', 'Antalya', 'İstanbul', 'İzmir'],
+  Germany: ['Berlin', 'Hamburg', 'Munich'],
+  Spain: ['Barcelona', 'Madrid', 'Seville'],
+  Japan: ['Kyoto', 'Osaka', 'Tokyo'],
+}
+const options = Object.entries(cities).flatMap(([group, names]) => names.map((name) => ({ value: name, label: name, group })))
+
+const COLS = 13
+const ROWS = 13
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// A long list: its options stand under the name of their group, and the field over them narrows
+// them as you type. Try "an", or a country's name.
+export default function Demo() {
+  const [value, setValue] = useState<string | null>('İzmir')
+  return (
+    <div className="relative isolate flex h-[34rem] w-full max-w-xl items-start justify-center pt-10">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassSelect label="City" placeholder="Choose a city" search="Search cities" empty="No city found" options={options} value={value} onValueChange={setValue} />
+    </div>
+  )
+}
+```
 
 ## Your own popup
 
@@ -2046,7 +2103,9 @@ const popup = useGlassPopup()
 | `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `surface` | `'hybrid' \| 'liquid' \| 'frosted'` | `'hybrid'` | On `GlassSelect`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`. |
 | `label` | `ReactNode` | — | The field's label, tied to the button. |
-| `options` | `{ value: string; label: ReactNode; disabled?: boolean }[]` | — | The choices, in order. |
+| `options` | `{ value: string; label: ReactNode; disabled?: boolean; group?: string }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. |
+| `search` | `string` | — | Puts a search field over the list; the text is its placeholder and its name. |
+| `empty` | `ReactNode` | `'No results'` | Shown when nothing matches the search. |
 | `value` | `string \| null` | — | The selected value (controlled). `null` = nothing selected. |
 | `defaultValue` | `string \| null` | — | The starting value when the select keeps its own state. |
 | `onValueChange` | `(value: string \| null) => void` | — | Called with the new value. |
@@ -5088,7 +5147,7 @@ SWEEP.colors = GREEN
 
 ## After a slide
 
-A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide's `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb's shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box's padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.
+A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide's `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `data-glass-value`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb's shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box's padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.
 
 ```tsx
 import { useEffect, useRef } from 'react'
@@ -5097,7 +5156,7 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass'
 import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 const slide = useRef<HTMLDivElement>(null)
-const slider = () => slide.current?.querySelector('[role="slider"]')
+const slider = () => slide.current?.querySelector('[data-glass-value]')
 
 // The page leans in as the thumb is pulled. What it returns stops it.
 useEffect(() => {
@@ -5155,7 +5214,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
 | `above` | `number` | — | A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`. |
 | `tune` | `Partial<typeof SWEEP>` | — | Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it. |
 | `sweepFrom(control, from?)` | `(Element, from?) => { at, keep, under, span, above, from }` | — | What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the wave comes from: on a side, the place of that side in line with the control; with `center`, the control's middle, or for a slide the far end of its track, where the slide ended. |
-| `pullPage(slider, from?)` | `(Element, from?) => () => void` | — | The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it. |
+| `pullPage(slider, from?)` | `(Element, from?) => () => void` | — | The page leans in as a slide is pulled, before its sweep; `slider` is the element with `data-glass-value`. Returns what stops it. |
 | `warmSweep(control?, from?)` | `(Element?, from?) => () => void` | — | Makes what the first sweep needs ahead of it, while the page is idle: the lean's picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it. |
 | `SWEEP` | `object` | — | The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above). |
 

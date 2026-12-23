@@ -56,7 +56,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
 
 Keep the CLI's version as written here, never `@latest`.
 
-Everything except `GlassActionButton`, `GlassBadge`, `GlassSlideToConfirm` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those four have no npm dependencies.
+Everything except `GlassBadge` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those two have no npm dependencies.
 
 ## Import from the component's own file
 
@@ -74,7 +74,7 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `RangeSlider` | `controls/RangeSlider` | `value`, `onChange`, `min`, `max`, `step`, `label`, `size` |
 | `Switch` | `controls/Switch` | `checked`, `onChange`, `label`, `size` |
 | `Checkbox` | `controls/Checkbox` | `checked`, `onChange`, `label`, `size` |
-| `GlassSelect` | `glass-select` | `label`, `options`, `value`, `onValueChange`, `placeholder` |
+| `GlassSelect` | `glass-select` | `label`, `options` (`group`), `value`, `onValueChange`, `placeholder`, `search`, `empty` |
 | `GlassDropdownMenu` | `glass-dropdown-menu` | `GlassDropdownMenuTrigger` (`asChild`), `GlassDropdownMenuContent`, `GlassDropdownMenuItem` (`onSelect`, `destructive`), `GlassDropdownMenuSeparator` |
 | `GlassPopover` | `glass-popover` | `GlassPopoverTrigger`, `GlassPopoverContent` (`over`, `align`), `GlassPopoverTitle`, `GlassPopoverDescription`, `GlassPopoverClose` (`variant="solid"`, `onClick`) |
 | `GlassMenu` | `glass-menu` | `GlassMenuTrigger`, `GlassMenuContent` (`side`, `align`), `GlassMenuItem` (`onSelect`, `destructive`, `shortcut`), `GlassMenuCheckboxItem` (`value`, `checked`, `onCheckedChange`), `GlassMenuRadioGroup` + `GlassMenuRadioItem`, `GlassMenuGroup` + `GlassMenuLabel`, `GlassMenuShortcut`, `GlassMenuSeparator`, `GlassMenuSub` + `GlassMenuSubTrigger` + `GlassMenuSubContent` |

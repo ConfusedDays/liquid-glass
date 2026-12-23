@@ -103,8 +103,9 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'action-button',
     title: 'GlassActionButton',
-    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays; with `sweep`, its success turns the whole page behind a wave of colour (sweepPage, its wave and the page\'s gather included).',
+    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays; with `sweep`, its success turns the whole page behind a wave of colour (sweepPage, its wave and the page\'s gather included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-action-button.tsx')],
+    dependencies: ['@ui-sdk/core'],
   },
   { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx'), liquid('glass-counter.tsx')], dependencies: ['@ui-sdk/core'] },
   {
@@ -118,8 +119,9 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'slide-to-confirm',
     title: 'GlassSlideToConfirm',
-    description: 'Drag: a slide-to-confirm track whose glass thumb is dragged to the end to run one deliberate action.',
+    description: 'Drag: a slide-to-confirm track whose glass thumb is dragged to the end to run one deliberate action. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-slide-to-confirm.tsx')],
+    dependencies: ['@ui-sdk/core'],
   },
   {
     name: 'card',
@@ -807,6 +809,13 @@ and do not modify the files in components/liquid-glass/.`,
         ],
       },
       { type: 'install', item: 'action-button' },
+      {
+        type: 'p',
+        text: t(
+          'The button itself (no second press while the action runs, the busy state, focus, a disabled `<fieldset>`) is UI SDK\'s Button, so Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Butonun kendisi (eylem sürerken ikinci basışı almaması, meşgul durumu, odak, devre dışı bir `<fieldset>`) UI SDK\'nın Button\'ıdır; bu yüzden Action Button `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
       h('Usage', 'Kullanım'),
       {
         type: 'code',
@@ -900,7 +909,7 @@ and do not modify the files in components/liquid-glass/.`,
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('As on GlassButton.', 'GlassButton\'daki gibi.') },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; yalnız clear cam. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint` verirsen `liquid`.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height 32, 40 or 48 px.', 'Yükseklik 32, 40 ya da 48 px.') },
-          { name: '…rest', type: 'button attributes', description: t('Passed to the `<button>` (not `onClick`: use `onAction`).', '`<button>`\'a aktarılır (`onClick` değil: `onAction` kullan).') },
+          { name: '…rest', type: 'UI SDK Button props', description: t('Passed to UI SDK\'s Button and on to the `<button>`: `disabled`, `focusableWhenDisabled`, `type`, `ref` and any attribute (not `onClick`: use `onAction`).', 'UI SDK\'nın Button\'ına, oradan da `<button>`\'a aktarılır: `disabled`, `focusableWhenDisabled`, `type`, `ref` ve her öznitelik (`onClick` değil: `onAction` kullan).') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -909,7 +918,8 @@ and do not modify the files in components/liquid-glass/.`,
         items: [
           t('A real `<button>`; Enter and Space run the action.', 'Gerçek bir `<button>`; Enter ve Space eylemi çalıştırır.'),
           t('Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.', 'Bekleme `aria-busy` koyar; bekleme ya da bitmiş durum `disabled` yerine `aria-disabled` koyar, böylece odak butonda kalır.'),
-          t('A `role="status"` region announces the pending and success labels.', 'Bir `role="status"` bölgesi bekleme ve başarı etiketlerini duyurur.'),
+          t('While it is pending or done a press does nothing: `onAction` does not run again and, with `type="submit"`, its form is not sent again.', 'Beklerken ya da bittiğinde basmak hiçbir şey yapmaz: `onAction` yeniden çalışmaz, `type="submit"` ise formu yeniden gönderilmez.'),
+          t('A `role="status"` region announces the pending, success and error labels.', 'Bir `role="status"` bölgesi bekleme, başarı ve hata etiketlerini duyurur.'),
           t('With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.', 'Hareketi azalt açıksa damla ve etiketler animasyonsuz değişir, `sweep` de hiçbir şey oynatmaz: sayfa yalnızca döner.'),
         ],
       },
@@ -1277,6 +1287,13 @@ const [tab, setTab] = useState('home')
         ],
       },
       { type: 'install', item: 'slide-to-confirm' },
+      {
+        type: 'p',
+        text: t(
+          'The behaviour (the native range input that takes the focus, the arrow keys, a screen reader\'s own gestures, ARIA) comes from UI SDK\'s Slider, so Slide to Confirm needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (odağı alan yerel range input, ok tuşları, ekran okuyucunun kendi hareketleri, ARIA) UI SDK\'nın Slider\'ından gelir; bu yüzden Slide to Confirm `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
       h('Usage', 'Kullanım'),
       {
         type: 'code',
@@ -1348,9 +1365,9 @@ const [tab, setTab] = useState('home')
       {
         type: 'list',
         items: [
-          t('A real `role="slider"` named by its label, with `aria-valuenow` kept in step with the thumb.', 'Etiketiyle adlandırılan gerçek bir `role="slider"`; `aria-valuenow` topuzla birlikte güncellenir.'),
-          t('Arrow keys move the thumb in tenths, Page Up and Page Down in quarters, Home returns it and End confirms. Holding Space or Enter glides it to the end; letting go early springs it back.', 'Ok tuşları topuzu onda bir, Page Up ve Page Down dörtte bir oynatır; Home geri döndürür, End onaylar. Space ya da Enter basılı tutulunca topuz sona süzülür; erken bırakılırsa geri yaylanır.'),
-          t('A `role="status"` region announces the pending, success and error labels. While pending or confirmed the slider is `aria-disabled`.', 'Bir `role="status"` bölgesi bekleme, başarı ve hata etiketlerini duyurur. Beklemede ya da onaylıyken kaydırıcı `aria-disabled` olur.'),
+          t('A native range input named by the instruction, over the whole track: a phone\'s screen reader finds it anywhere on it and moves it with its own gestures. Its value is where the slide was sent: a step, the end, or back at the start.', 'Adını yönergeden alan, rayın tamamını kaplayan yerel bir range input: telefonun ekran okuyucusu onu rayın her yerinde bulur ve kendi hareketleriyle oynatır. Değeri kaydırmanın gönderildiği yerdir: bir adım, son ya da yeniden baş.'),
+          t('Arrow keys move the thumb in tenths, Page Up and Page Down in fifths, Home returns it and End confirms. Holding Space or Enter glides it to the end; letting go early springs it back.', 'Ok tuşları topuzu onda bir, Page Up ve Page Down beşte bir oynatır; Home geri döndürür, End onaylar. Space ya da Enter basılı tutulunca topuz sona süzülür; erken bırakılırsa geri yaylanır.'),
+          t('A `role="status"` region announces the pending, success and error labels. While pending or confirmed the slider keeps the focus and is `aria-readonly`.', 'Bir `role="status"` bölgesi bekleme, başarı ve hata etiketlerini duyurur. Beklemede ya da onaylıyken kaydırıcı odağı korur ve `aria-readonly` olur.'),
           t('Success is never colour alone: the chevron becomes a check and the label is written beside it.', 'Başarı yalnız renkle anlatılmaz: ok onay işaretine dönüşür ve etiket yanına yazılır.'),
           t('Vertical page scroll still works over the control on touch. With reduced motion each state shows at once.', 'Dokunmatik ekranda bileşenin üstünde dikey kaydırma çalışmaya devam eder. Hareketi azalt açıksa her durum anında gösterilir.'),
         ],
@@ -1535,6 +1552,7 @@ const [volume, setVolume] = useState(60)
           t('A native range input does the work: arrow keys, Home, End and Page Up / Down, and screen readers announce the value.', 'İşi yerel bir range girişi yapar: ok tuşları, Home, End ve Page Up / Down; ekran okuyucular değeri okur.'),
           t('The `label` names the input.', '`label` girişi adlandırır.'),
           t('With reduced motion the glass follows without springs.', 'Hareketi azalt açıksa cam yaysız izler.'),
+          t('Without WebGL2 it is a plain track with a white thumb.', 'WebGL2 yoksa beyaz tutamaklı düz bir raydır.'),
         ],
       },
     ],
@@ -1612,6 +1630,7 @@ const [on, setOn] = useState(false)
           t('A `<button role="switch">` with `aria-checked`: Space and Enter flip it.', '`aria-checked` taşıyan bir `<button role="switch">`: Space ve Enter çevirir.'),
           t('The `label` is a real `<label>` tied to the button.', '`label`, butona bağlı gerçek bir `<label>` öğesidir.'),
           t('With reduced motion the knob simply jumps.', 'Hareketi azalt açıksa topuz doğrudan yer değiştirir.'),
+          t('Without WebGL2 it is a plain track with a white knob.', 'WebGL2 yoksa beyaz topuzlu düz bir raydır.'),
         ],
       },
     ],
@@ -1691,6 +1710,7 @@ const [remember, setRemember] = useState(true)
           t('A `<button role="checkbox">` with `aria-checked`: Space toggles it.', '`aria-checked` taşıyan bir `<button role="checkbox">`: Space ile işaretlenir.'),
           t('The `label` is a real `<label>` tied to the button.', '`label`, butona bağlı gerçek bir `<label>` öğesidir.'),
           t('With reduced motion the mark and the cap change without springs.', 'Hareketi azalt açıksa işaret ve kapak yaysız değişir.'),
+          t('Without WebGL2 it is a plain box with its mark.', 'WebGL2 yoksa işaretiyle düz bir kutudur.'),
         ],
       },
     ],
@@ -1713,6 +1733,7 @@ const [remember, setRemember] = useState(true)
         type: 'when',
         use: [
           t('Picking one option from a short list that should stay out of the way until asked for.', 'İstenene kadar gözden uzak durması gereken kısa bir listeden tek seçenek seçmek.'),
+          t('A long list, with `search` and `group`: it is found by typing and scanned by its headings.', '`search` ve `group` ile uzun bir liste: yazarak bulunur, başlıklarıyla taranır.'),
           t('A form field: the value is submitted under `name`.', 'Bir form alanı: değer `name` ile gönderilir.'),
         ],
         avoid: [
@@ -1756,6 +1777,15 @@ const [speed, setSpeed] = useState<string | null>(null)
           'Açılırken liste butonun tamamından şişer, aralarındaki boyun esneyip kopar, iki parça da sarsılır ve seçenekler birer birer gelir. Kapanış, açılışın kare kare tersidir; yoldayken yeniden açarsan kaldığı yerden devam eder. Buton, ışığı ve gölgesiyle Button\'ın camını taşır. Boyun koptuğunda liste, Card\'ın çerçevesini taşıyan kendi buzlu camına oturur: kenarında ışık, dışında ince koyu bir çizgi vardır, yumuşak bir gölge onu sayfadan ayırır. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
         ),
       },
+      h('A long list', 'Uzun bir liste'),
+      {
+        type: 'p',
+        text: t(
+          'Give the options a `group` and they stand under its name; keep the options of one group next to each other. `search` puts a field over the list, and its text is the field\'s placeholder and its name. Typing narrows the list by an option\'s label or its group\'s name; case and accents are compared by the rules of the browser\'s language. The letters that match stand out, a group with nothing left goes, and `empty` is what shows when nothing matches. The two work apart as well.',
+          'Seçeneklere `group` ver, adının altında dururlar; bir grubun seçeneklerini yan yana tut. `search` listenin üstüne bir alan koyar; metni alanın hem yer tutucusu hem adıdır. Yazmak listeyi seçeneğin etiketine ya da grubunun adına göre daraltır; büyük küçük harf ve aksan, tarayıcının dilinin kurallarıyla karşılaştırılır. Eşleşen harfler öne çıkar, içinde bir şey kalmayan grup gider, hiçbir şey eşleşmezse `empty` görünür. İkisi ayrı ayrı da çalışır.',
+        ),
+      },
+      { type: 'demo', id: 'glass-select-search', title: t('Search and groups', 'Arama ve gruplar') },
       h('Your own popup', 'Kendi açılır yüzeyin'),
       {
         type: 'p',
@@ -1800,7 +1830,9 @@ const popup = useGlassPopup()
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSelect` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('On `GlassSelect`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.', '`GlassSelect` üzerinde: hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted` (denetimin camı; açılan yüzey hep buzlu). Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`.') },
           { name: 'label', type: 'ReactNode', description: t('The field\'s label, tied to the button.', 'Alanın butona bağlı etiketi.') },
-          { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean }[]', description: t('The choices, in order.', 'Seçenekler, sırasıyla.') },
+          { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean; group?: string }[]', description: t('The choices, in order. Those with the same `group`, next to each other, stand under its name.', 'Seçenekler, sırasıyla. Aynı `group` değerini taşıyan, yan yana duranlar onun adının altında toplanır.') },
+          { name: 'search', type: 'string', description: t('Puts a search field over the list; the text is its placeholder and its name.', 'Listenin üstüne bir arama alanı koyar; metin alanın yer tutucusu ve adıdır.') },
+          { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches the search.', 'Aramayla hiçbir şey eşleşmediğinde görünür.') },
           { name: 'value', type: 'string | null', description: t('The selected value (controlled). `null` = nothing selected.', 'Seçili değer (kontrollü). `null` = seçim yok.') },
           { name: 'defaultValue', type: 'string | null', description: t('The starting value when the select keeps its own state.', 'Seçim kutusu kendi durumunu tutarken başlangıç değeri.') },
           { name: 'onValueChange', type: '(value: string | null) => void', description: t('Called with the new value.', 'Yeni değerle çağrılır.') },
@@ -3520,8 +3552,8 @@ SWEEP.colors = GREEN`,
       {
         type: 'p',
         text: t(
-          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box\'s padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
-          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `role="slider"` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Resim, kutunun iç boşluğu boyunca (dördünün en darı kadar) kenardan içeri doğru söner; böylece camın o boşluğa düşürdüğü şey, başarıyla biten topuzun ışığı da, onunla birlikte söner ve hiçbir zaman bir çizgide kesilmez. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
+          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `data-glass-value`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box\'s padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
+          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `data-glass-value` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Resim, kutunun iç boşluğu boyunca (dördünün en darı kadar) kenardan içeri doğru söner; böylece camın o boşluğa düşürdüğü şey, başarıyla biten topuzun ışığı da, onunla birlikte söner ve hiçbir zaman bir çizgide kesilmez. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
         ),
       },
       {
@@ -3533,7 +3565,7 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass'
 import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 const slide = useRef<HTMLDivElement>(null)
-const slider = () => slide.current?.querySelector('[role="slider"]')
+const slider = () => slide.current?.querySelector('[data-glass-value]')
 
 // The page leans in as the thumb is pulled. What it returns stops it.
 useEffect(() => {
@@ -3599,7 +3631,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
           { name: 'above', type: 'number', description: t('A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.', 'Bükülmenin üstüne çıkmadığı çizgi, görünüm alanının tepesinden CSS px: orada kendi kendine hareket eden şey (kayan bir yazı) olduğu gibi bırakılır. `sweepFrom`, kontrolün üstünde `data-sweep-above` ile işaretli şeylerin alt kenarını verir.') },
           { name: 'tune', type: 'Partial<typeof SWEEP>', description: t('Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it.', '`SWEEP` sayılarından yalnızca bu dönüş için geçerli olanlar ("Kendi sayılarıyla bir dönüş" bölümüne bak). `from` ve `colors` ondan önce gelir.') },
           { name: 'sweepFrom(control, from?)', type: '(Element, from?) => { at, keep, under, span, above, from }', description: t('What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the wave comes from: on a side, the place of that side in line with the control; with `center`, the control\'s middle, or for a slide the far end of its track, where the slide ended.', 'Bir kontrolden başlayan dönüşe verilecekler, `sweepPage`\'e yayılmaya hazır. Nokta dalganın geldiği yerdir: bir kenarda, o kenarın kontrolle aynı hizadaki yeri; `center` ile kontrolün ortası, bir kaydırmada ise rayın uzak ucu, yani kaydırmanın bittiği yer.') },
-          { name: 'pullPage(slider, from?)', type: '(Element, from?) => () => void', description: t('The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it.', 'Sayfa, dönüşten önce, kaydırma çekilirken bükülür; `slider`, `role="slider"` taşıyan elemandır. Bunu durduran fonksiyonu döndürür.') },
+          { name: 'pullPage(slider, from?)', type: '(Element, from?) => () => void', description: t('The page leans in as a slide is pulled, before its sweep; `slider` is the element with `data-glass-value`. Returns what stops it.', 'Sayfa, dönüşten önce, kaydırma çekilirken bükülür; `slider`, `data-glass-value` taşıyan elemandır. Bunu durduran fonksiyonu döndürür.') },
           { name: 'warmSweep(control?, from?)', type: '(Element?, from?) => () => void', description: t('Makes what the first sweep needs ahead of it, while the page is idle: the lean\'s picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it.', 'İlk dönüşün ihtiyaç duyduklarını, sayfa boştayken önceden hazırlar: bükülmenin sayfa resmini, bükülmenin ve dalganın shader\'larını. İlk gerektikleri anda hazırlanırlarsa hareketin ortasında hazırlanırlar ve ilk dönüş, tekrarın kaçırmadığı kareleri kaçırır. `pullPage` onu kendisi çağırır, çağrılmasından `SWEEP.warm` ms sonra (0: hiç); bir düğmeden başlayan dönüş için kendin çağır. Bunu durduran fonksiyonu döndürür.') },
           { name: 'SWEEP', type: 'object', description: t('The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above).', 'Her dönüşün başlarken okuduğu varsayılanlar: `from`, `colors` ve dönüşün sayıları (yukarıya bak).') },
         ],
@@ -3649,9 +3681,9 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
-    version: '3.5.0',
+    version: '4.0.0',
     date: '2026-12-23',
-    title: t('Tab Bar: a floating bar of glass that stretches after your finger.', 'Tab Bar: parmağının peşinden esneyen, yüzen bir cam çubuk.'),
+    title: t('Version 4: a new glass on every control, two for Card, and Tab Bar.', 'Sürüm 4: her denetimde yeni bir cam, Card için iki cam ve Tab Bar.'),
     changes: [
       {
         kind: 'new',
@@ -3673,8 +3705,8 @@ const EVERY_RELEASE: Release[] = [
         kind: 'improved',
         page: 'slide-to-confirm',
         text: t(
-          'The thumb of Slide to Confirm rests as clear glass instead of white. Held, it is the lens it was; it still turns white while the action runs and takes the fill\'s colour once it is done.',
-          'Slide to Confirm\'ün topuzu artık beyaz değil, berrak cam olarak duruyor. Tutulunca eskisi gibi bir mercek; eylem çalışırken yine beyaza döner, bitince dolgunun rengini alır.',
+          'The thumb of Slide to Confirm rests as clear glass instead of white. Held, it is the lens it was; it still turns white while the action runs and takes the fill\'s colour once it is done. Under `<GlassSurfaceProvider surface="liquid">` it stays white.',
+          'Slide to Confirm\'ün topuzu artık beyaz değil, berrak cam olarak duruyor. Tutulunca eskisi gibi bir mercek; eylem çalışırken yine beyaza döner, bitince dolgunun rengini alır. `<GlassSurfaceProvider surface="liquid">` altında beyaz kalır.',
         ),
       },
       {
@@ -3704,6 +3736,148 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           '`liquid` glass reads over text: where the page has text behind a Button, an Action Button, a clear Button Group, Tabs or a Tab Bar, the glass covers and blurs it as Card does, and clears again when the text is gone. On any other backdrop it looks as it did, and a `tint` of your own is kept.',
           '`liquid` cam yazının üstünde okunuyor: bir Button, Action Button, clear Button Group, Tabs ya da Tab Bar\'ın arkasında sayfanın yazısı varsa cam onu Card gibi örtüp bulanıklaştırıyor, yazı gidince yine berraklaşıyor. Başka her zeminde göründüğü gibi kalıyor; kendi verdiğin `tint` de korunuyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.36',
+    date: '2026-12-23',
+    title: t('The first pull of a slide takes no picture of the page.', 'Kaydırmanın ilk çekişi sayfanın resmini almıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'sweep',
+        also: ['slide-to-confirm'],
+        text: t(
+          'The lean begins with the picture of the page `warmSweep` made ahead of it, when nothing on the page has changed since; after any change (the theme, a scroll, a text, a font, a focus) it takes its own, as before. That is one picture less just as the thumb begins to move. The sweep also keeps its canvases and textures from one turn to the next where the size is the same, and lets go of the ones made for sizes the window no longer has. Every frame looks as it did. From the work of Yusang-park and ConfusedDays.',
+          'Sayfada o zamandan beri hiçbir şey değişmediyse bükülme, `warmSweep`\'in önceden aldığı sayfa resmiyle başlıyor; bir değişiklikten sonra (tema, kaydırma, yazı, yazı tipi, odak) eskisi gibi kendi resmini alıyor. Tam topuz hareket etmeye başlarken bir resim eksiliyor. Dönüş, boyut aynıysa tuvallerini ve dokularını bir sonrakine saklıyor, pencerenin artık olmadığı boyutlar için yapılanları da bırakıyor. Her kare eskisi gibi görünüyor. Yusang-park ve ConfusedDays\'in çalışmasından.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.35',
+    date: '2026-12-23',
+    title: t('Switch, Checkbox and Slider show without WebGL2.', 'Switch, Checkbox ve Slider WebGL2 olmadan da görünüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Where the browser has no WebGL2, Switch, Checkbox and Slider left only their labels on the page. They now show a plain CSS track, knob or box in the same sizes and colours. The same look steps in while a lost graphics context has not come back within a second.',
+          'Tarayıcıda WebGL2 yoksa Switch, Checkbox ve Slider sayfada yalnızca etiketlerini bırakıyordu. Artık aynı boyut ve renklerde sade CSS bir ray, topuz ya da kutu gösteriyorlar. Kaybolan grafik bağlamı bir saniye içinde geri gelmezse de aynı görünüm devreye giriyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.34',
+    date: '2026-12-23',
+    title: t('No blue outline around Slide to Confirm under a finger.', 'Slide to Confirm parmakla kaydırılırken mavi çerçeve çıkmıyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'slide-to-confirm',
+        text: t(
+          'Dragging the slide on a phone drew the blue focus outline around it. The outline is for the keyboard again: it shows when Tab or a key brings you to the slide, never under a finger or a mouse.',
+          'Telefonda kaydırırken çevresinde mavi odak çerçevesi çıkıyordu. Çerçeve yine yalnız klavye için: Tab ya da bir tuşla gelince görünüyor, parmakla ya da fareyle hiç çıkmıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.33',
+    date: '2026-12-23',
+    title: t('Action Button stands on UI SDK\'s Button.', 'Action Button artık UI SDK\'nın Button\'ı üstünde.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          'Action Button takes its press, its busy state and its focus from UI SDK\'s Button. It looks and moves as before, but now needs `@ui-sdk/core` and `@ui-sdk/react`; the install command adds them. With `type="submit"`, pressing it again while it is pending or done no longer sends the form a second time. It also takes `focusableWhenDisabled`.',
+          'Action Button basışını, meşgul durumunu ve odağını UI SDK\'nın Button\'ından alıyor. Görünüm ve hareket aynı; ama artık `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyuyor, kurulum komutu onları ekliyor. `type="submit"` ile, beklerken ya da bittiğinde yeniden basmak artık formu ikinci kez göndermiyor. `focusableWhenDisabled` da alıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.32',
+    date: '2026-12-23',
+    title: t('Slide to Confirm stands on UI SDK\'s Slider.', 'Slide to Confirm artık UI SDK\'nın Slider\'ı üstünde.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        also: ['sweep'],
+        text: t(
+          'Slide to Confirm takes its keyboard, focus and ARIA from UI SDK\'s Slider: a native range input lies unseen over the track, which a phone\'s screen reader can move with its own gestures. It looks and moves as before, but now needs `@ui-sdk/core` and `@ui-sdk/react`; the install command adds them. Page Up and Page Down move it in fifths (they were quarters), and a disabled `<fieldset>` around it disables it. If you call `pullPage` or `sweepFrom` with the slide, update `glass-sweep.ts` with it.',
+          'Slide to Confirm klavyesini, odağını ve ARIA\'sını UI SDK\'nın Slider\'ından alıyor: rayın üstünde görünmeyen yerel bir range input duruyor ve telefonun ekran okuyucusu onu kendi hareketleriyle oynatabiliyor. Görünüm ve hareket aynı; ama artık `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyuyor, kurulum komutu onları ekliyor. Page Up ve Page Down beşte bir oynatıyor (eskiden dörtte birdi) ve çevresindeki devre dışı bir `<fieldset>` onu da devre dışı bırakıyor. `pullPage` ya da `sweepFrom`\'a kaydırmayı veriyorsan `glass-sweep.ts` dosyasını da birlikte güncelle.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.31',
+    date: '2026-12-23',
+    title: t('Keyboard focus shows in Accordion, Dialog, Popover, Toast, Search and Input too.', 'Klavye odağı Accordion, Dialog, Popover, Toast, Search ve Input içinde de görünüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Tab onto an Accordion heading, or onto a button inside a Dialog, a Popover, a Toast, Search or Input, and the blue outline marks it. The class that hides the browser\'s own outline had been hiding this one with it. A click or a tap on them still draws no outline.',
+          'Bir Accordion başlığına ya da Dialog, Popover, Toast, Search veya Input içindeki bir düğmeye Tab ile gelince mavi çerçeve onu gösteriyor. Tarayıcının kendi çerçevesini gizleyen sınıf bunu da gizliyordu. Tıklayınca ya da dokununca yine çerçeve çıkmıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.30',
+    date: '2026-12-23',
+    title: t('Buttons in a dialog keep their edges.', 'İletişim kutusundaki düğmeler kenarlarını koruyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'A button in a dialog or a popover could lose part of its glass where it lay over a button of the page behind it. Buttons still melt together within the same dialog. Thanks to MuChuan129.',
+          'İletişim kutusundaki ya da Popover içindeki bir düğme, arkadaki sayfada bir düğmenin üstüne geldiğinde camının bir kısmını kaybedebiliyordu. Aynı iletişim kutusundaki düğmeler hâlâ birbirine kavuşuyor. MuChuan129\'a teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.29',
+    date: '2026-12-23',
+    title: t('Select: search and groups for a long list.', 'Select: uzun listeler için arama ve gruplar.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'select',
+        text: t(
+          'Options take a `group` and stand under its name. `search` puts a field over the list that narrows it as you type, by an option\'s label or its group\'s name, and `empty` is what shows when nothing matches. Without them Select is as it was. Thanks to laulj.',
+          'Seçenekler `group` alır ve adının altında durur. `search` listenin üstüne, yazdıkça onu seçeneğin etiketine ya da grubunun adına göre daraltan bir alan koyar; hiçbir şey eşleşmezse `empty` görünür. Bunlar verilmezse Select eskisi gibidir. laulj\'a teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.28',
+    date: '2026-12-23',
+    title: t('Switch cancels a drag when disabled, and a menu button keeps its size in a scaled panel.', 'Switch devre dışı kalınca sürüklemeyi iptal ediyor, menü düğmesi de ölçeklenen panelde boyutunu koruyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'switch',
+        text: t(
+          'Releasing a Switch disabled during a drag leaves its value alone. Once enabled again, it responds to the first press of Space. Thanks to zy19940510.',
+          'Sürüklerken devre dışı bırakılan Switch, bırakıldığında değerini koruyor. Yeniden etkinleştirildiğinde boşluk tuşuna ilk basışta yanıt veriyor. zy19940510\'a teşekkürler.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'The button of a Select, Dropdown Menu or Popover inside a scaled parent, such as a panel that grows as it opens, has its glass at its own size and place. It used to be drawn at the wrong size and off to one side, and could stay that way once the panel had settled. Thanks to HEOJUNFO.',
+          'Ölçeklenen bir kutunun, örneğin büyüyerek açılan bir panelin içindeki Select, Dropdown Menu ya da Popover düğmesinin camı artık kendi boyutunda ve yerinde duruyor. Eskiden yanlış boyutta ve yana kaymış çiziliyor, panel yerine oturduktan sonra da öyle kalabiliyordu. HEOJUNFO\'ya teşekkürler.',
         ),
       },
     ],

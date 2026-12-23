@@ -2889,6 +2889,7 @@ function createEngine(): GlassEngine | null {
   // depends on), and each takes the ones within reach, nearest first, four at most. `nears` holds
   // what its shader is given for them (uNear… in FRAGMENT): NEAR_VALUES numbers (nine vec4) for each.
   type Melt = {
+    dialog: Element | null
     v: GlassView
     m: GlassLens
     host: Element
@@ -2936,6 +2937,7 @@ function createEngine(): GlassEngine | null {
       v,
       m,
       host,
+      dialog: host.closest('dialog, [role="dialog"], [role="alertdialog"]'),
       g,
       sx: m.screenX,
       sy: m.screenY,
@@ -3005,7 +3007,8 @@ function createEngine(): GlassEngine | null {
     for (const a of pool) {
       const found: { b: Melt; gap: number; k: number; join: number }[] = []
       for (const b of pool) {
-        if (b === a || a.host.contains(b.host) || b.host.contains(a.host)) continue
+        // Buttons behind a dialog can share its screen coordinates, but not its glass.
+        if (b === a || a.dialog !== b.dialog || a.host.contains(b.host) || b.host.contains(a.host)) continue
         const soft = cohesionSoftness(Math.min(a.rest, b.rest))
         if (soft <= 0) continue
         const gap = Math.max(Math.abs(b.x - a.x) - a.hx - b.hx, Math.abs(b.y - a.y) - a.hy - b.hy)
