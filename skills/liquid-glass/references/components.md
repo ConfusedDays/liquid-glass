@@ -444,6 +444,8 @@ export default function Demo() {
 npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json
 ```
 
+The button itself (no second press while the action runs, the busy state, focus, a disabled `<fieldset>`) is UI SDK's Button, so Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
 ## Usage
 
 ```tsx
@@ -554,13 +556,14 @@ This is Sweep (`sweepPage` of `glass-sweep.ts`), called from the button: `onActi
 | `sweep` | `boolean \| { change?: () => unknown; from?: SweepFrom; colors?: string[] \| null; tune?: Partial<typeof SWEEP> }` | `false` | Turns the page on a success: when the action is done the page is drawn a little towards where the wave will leave from, then a wave of colour crosses the screen with the success, and what `change` did, behind it. `from`, `colors` and `tune` (numbers of `SWEEP` for this turn alone) as on Sweep. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | As on GlassButton. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height 32, 40 or 48 px. |
-| `…rest` | `button attributes` | — | Passed to the `<button>` (not `onClick`: use `onAction`). |
+| `…rest` | `UI SDK Button props` | — | Passed to UI SDK's Button and on to the `<button>`: `disabled`, `focusableWhenDisabled`, `type`, `ref` and any attribute (not `onClick`: use `onAction`). |
 
 ## Accessibility
 
 - A real `<button>`; Enter and Space run the action.
 - Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.
-- A `role="status"` region announces the pending and success labels.
+- While it is pending or done a press does nothing: `onAction` does not run again and, with `type="submit"`, its form is not sent again.
+- A `role="status"` region announces the pending, success and error labels.
 - With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.
 
 Source: https://liquidglass.onemorethink.dev/docs/action-button
