@@ -120,21 +120,21 @@ async function runOnce(base, offName, tag) {
     }
     const tab = await openTab(browser, { inject: [PROBE, EXTRA], patch })
     await tab.goto(`${base}/`)
-    await tab.waitFor(`!!document.querySelector('[role="slider"] [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
+    await tab.waitFor(`!!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
     // The entrance plays once a session (2.8 s); then the page is still.
     await sleep(3500)
     await tab.throttle()
     await sleep(1500)
     if (repeat) {
       // The first turn, not measured: every demo shown, a second more, and back.
-      await tab.evaluate(`document.querySelector('[role="slider"]').focus()`)
+      await tab.evaluate(`document.querySelector(':is([data-glass-value] input,[role="slider"])').focus()`)
       await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
       await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
       const T = `[...document.querySelectorAll('article.group\\\\/tile > div:first-child')]`
       await tab.waitFor(`location.pathname.includes('/docs') && !document.documentElement.hasAttribute('data-sweep') && ${T}.length > 0 && ${T}.every((s) => s.firstElementChild && !s.hasAttribute('data-held'))`, 90000)
       await sleep(1000)
       await tab.evaluate('history.back()')
-      await tab.waitFor(`!location.pathname.includes('/docs') && !!document.querySelector('[role="slider"] [data-glass-slide="thumb"]')`, 30000)
+      await tab.waitFor(`!location.pathname.includes('/docs') && !!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]')`, 30000)
       await sleep(3000)
     }
     const body = async () => {
@@ -144,10 +144,10 @@ async function runOnce(base, offName, tag) {
       // slide has not got the focus yet): it is pressed again. Nothing has started then.
       let t0
       for (let attempt = 1; ; attempt++) {
-        t0 = await tab.evaluate(`document.querySelector('[role="slider"]').focus(), performance.now()`)
+        t0 = await tab.evaluate(`document.querySelector(':is([data-glass-value] input,[role="slider"])').focus(), performance.now()`)
         await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
         await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
-        const taken = await tab.waitFor(`__probe.marks.some((m) => m.name === 'lean-in') || Number(document.querySelector('[role="slider"]')?.getAttribute('aria-valuenow')) > 0`, 4000).catch(() => false)
+        const taken = await tab.waitFor(`__probe.marks.some((m) => m.name === 'lean-in') || Number(((s) => s?.getAttribute('data-glass-value') ?? s?.getAttribute('aria-valuenow'))(document.querySelector(':is([data-glass-value],[role="slider"])'))) > 0`, 4000).catch(() => false)
         if (taken) break
         if (attempt >= 4) throw new Error('the slide never took the key')
         process.stdout.write(' (key not taken, again)')
