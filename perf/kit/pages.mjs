@@ -44,7 +44,6 @@ export const PAGES = [
   { slug: 'accordion', steps: [tap('[role=listitem] button', { text: 'Salah' }), ['wait', 1400], tap('[role=listitem] button', { text: 'Shahada' })] },
   { slug: 'toast', steps: [tap('button', { text: 'Notify' }), ['wait', 900], tap('button', { text: 'Notify' })], after: 2500 },
   { slug: 'date-reel', steps: [['drag', { sel: 'input[role=spinbutton]', nth: 1 }, [0.5, 0.6], [0.5, 0.15], 12, 16]], after: 2500 },
-  { slug: 'calendar', steps: [tap('button[aria-expanded]'), ['wait', 1100], tap('[data-value="2026-12-09"]'), ['wait', 900], tap('button[aria-expanded]')], after: 2000 },
   { slug: 'carousel', steps: [['drag', { sel: '[role=region]' }, [0.75, 0.4], [0.2, 0.4], 14, 16]], after: 2500, frameSteps: [['tap', { sel: '[role=tab]', nth: 2 }]] },
   { slug: 'sweep', steps: [tap('button')], after: 4500 },
 ].map((p) => ({ path: `/docs/${p.slug}`, settle: 2800, after: 1800, ...p }))
