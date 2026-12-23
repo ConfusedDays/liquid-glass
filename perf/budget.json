@@ -62,6 +62,18 @@
       "contexts": 1,
       "lateFrames": 5
     },
+    "calendar@1x": {
+      "pictures": 85,
+      "uploads": 123,
+      "contexts": 1,
+      "lateFrames": 31
+    },
+    "calendar@2x": {
+      "pictures": 84,
+      "uploads": 121,
+      "contexts": 1,
+      "lateFrames": 30
+    },
     "card@1x": {
       "pictures": 530,
       "uploads": 533,
