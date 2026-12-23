@@ -3494,6 +3494,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.29',
+    date: '2026-12-23',
+    title: t('Keyboard focus shows in Accordion, Dialog, Popover, Toast, Search and Input too.', 'Klavye odağı Accordion, Dialog, Popover, Toast, Search ve Input içinde de görünüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Tab onto an Accordion heading, or onto a button inside a Dialog, a Popover, a Toast, Search or Input, and the blue outline marks it. The class that hides the browser\'s own outline had been hiding this one with it. A click or a tap on them still draws no outline.',
+          'Bir Accordion başlığına ya da Dialog, Popover, Toast, Search veya Input içindeki bir düğmeye Tab ile gelince mavi çerçeve onu gösteriyor. Tarayıcının kendi çerçevesini gizleyen sınıf bunu da gizliyordu. Tıklayınca ya da dokununca yine çerçeve çıkmıyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.28',
     date: '2026-12-23',
     title: t('Switch cancels a drag when disabled, and a menu button keeps its size in a scaled panel.', 'Switch devre dışı kalınca sürüklemeyi iptal ediyor, menü düğmesi de ölçeklenen panelde boyutunu koruyor.'),
