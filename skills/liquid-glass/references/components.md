@@ -1831,6 +1831,7 @@ export default function Demo() {
 **Use it for**
 
 - Picking one option from a short list that should stay out of the way until asked for.
+- A long list, with `search` and `group`: it is found by typing and scanned by its headings.
 - A form field: the value is submitted under `name`.
 
 **Not for**
@@ -1867,6 +1868,54 @@ const [speed, setSpeed] = useState<string | null>(null)
 
 Opening, the list swells out of the whole button, the neck between them stretches and snaps, both halves take the jolt and the options arrive one after another. Closing is the opening played backwards, frame for frame; reopen it on the way and it carries on from there. The button wears Button's glass, with its light and shadow. Once the neck lets go, the list settles into Card's frost with no light of its own: a thin line draws its edge and a soft shadow lifts it off the page. The glass is clear, so it needs something behind it to bend.
 
+## A long list
+
+Give the options a `group` and they stand under its name; keep the options of one group next to each other. `search` puts a field over the list, and its text is the field's placeholder and its name. Typing narrows the list by an option's label or its group's name; case and accents are compared by the rules of the browser's language. The letters that match stand out, a group with nothing left goes, and `empty` is what shows when nothing matches. The two work apart as well.
+
+### Search and groups
+
+```tsx
+import { useState } from 'react'
+
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+
+const cities = {
+  Türkiye: ['Ankara', 'Antalya', 'İstanbul', 'İzmir'],
+  Germany: ['Berlin', 'Hamburg', 'Munich'],
+  Spain: ['Barcelona', 'Madrid', 'Seville'],
+  Japan: ['Kyoto', 'Osaka', 'Tokyo'],
+}
+const options = Object.entries(cities).flatMap(([group, names]) => names.map((name) => ({ value: name, label: name, group })))
+
+const COLS = 13
+const ROWS = 13
+
+/** 1 around the middle of the grid, falling to 0 at its edge. */
+const fade = (col: number, row: number) => {
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - distance) / 0.45))
+}
+
+// A long list: its options stand under the name of their group, and the field over them narrows
+// them as you type. Try "an", or a country's name.
+export default function Demo() {
+  const [value, setValue] = useState<string | null>('İzmir')
+  return (
+    <div className="relative isolate flex h-[34rem] w-full max-w-xl items-start justify-center pt-10">
+      <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 grid -translate-x-1/2 -translate-y-1/2 grid-cols-[repeat(13,40px)]">
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <span key={i} className="relative size-10" style={{ opacity: fade(i % COLS, Math.floor(i / COLS)) }}>
+            <span className="absolute inset-x-0 top-0 h-px bg-black/10 dark:bg-white/10" />
+            <span className="absolute inset-y-0 left-0 w-px bg-black/10 dark:bg-white/10" />
+          </span>
+        ))}
+      </div>
+      <GlassSelect label="City" placeholder="Choose a city" search="Search cities" empty="No city found" options={options} value={value} onValueChange={setValue} />
+    </div>
+  )
+}
+```
+
 ## Your own popup
 
 The stretch is not tied to a select. `GlassPopup`, which ships with it, puts the same motion on any control and the surface it opens (a menu, a popover):
@@ -1902,7 +1951,9 @@ const popup = useGlassPopup()
 | --- | --- | --- | --- |
 | `tempo` | `'default' \| 'quick'` | `'default'` | On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski's timings), the same motion played faster. Left out: the page's tempo (`setGlassTempo`), else `default`, the speed it was made with. |
 | `label` | `ReactNode` | — | The field's label, tied to the button. |
-| `options` | `{ value: string; label: ReactNode; disabled?: boolean }[]` | — | The choices, in order. |
+| `options` | `{ value: string; label: ReactNode; disabled?: boolean; group?: string }[]` | — | The choices, in order. Those with the same `group`, next to each other, stand under its name. |
+| `search` | `string` | — | Puts a search field over the list; the text is its placeholder and its name. |
+| `empty` | `ReactNode` | `'No results'` | Shown when nothing matches the search. |
 | `value` | `string \| null` | — | The selected value (controlled). `null` = nothing selected. |
 | `defaultValue` | `string \| null` | — | The starting value when the select keeps its own state. |
 | `onValueChange` | `(value: string \| null) => void` | — | Called with the new value. |
