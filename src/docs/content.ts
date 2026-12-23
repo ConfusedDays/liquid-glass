@@ -3494,6 +3494,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.27',
+    date: '2026-12-23',
+    title: t('Switch cancels a drag when disabled.', 'Switch devre dışı bırakıldığında sürükleme iptal ediliyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'switch',
+        text: t(
+          'Releasing a Switch disabled during a drag leaves its value alone. Once enabled again, it responds to the first press of Space.',
+          'Sürüklerken devre dışı bırakılan Switch, bırakıldığında değerini koruyor. Yeniden etkinleştirildiğinde boşluk tuşuna ilk basışta yanıt veriyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.26',
     date: '2026-12-16',
     title: t('Glass draws an inline box that wraps line by line.', 'Cam, satır atlayan bir satır içi kutuyu satır satır çiziyor.'),
