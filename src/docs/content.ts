@@ -3681,6 +3681,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.0.1',
+    date: '2026-12-23',
+    title: t('Toasts wear Card\'s frame.', 'Bildirimler Card\'ın çerçevesini taşıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'toast',
+        text: t(
+          'A toast has the frame of a Card, as Dialog and the opened menus do: light along its rim, a thin dark line outside it and corners that ease into the edges, in place of the flat line it had. Its tint and frost are as they were. An `optics.borderColor`, `borderWidth` or `borderAlpha` of yours still draws its line.',
+          'Bildirimler, Dialog ve açılan menüler gibi Card\'ın çerçevesini taşıyor: eski düz çizginin yerinde kenar boyunca ışık, dışında ince koyu bir çizgi ve kenarlara yumuşakça bağlanan köşeler var. Tonu ve buzu olduğu gibi. Kendi verdiğin `optics.borderColor`, `borderWidth` ya da `borderAlpha` çizgisini yine çizer.',
+        ),
+      },
+    ],
+  },
+  {
     version: '4.0.0',
     date: '2026-12-23',
     title: t('Version 4: a new glass on every control, two for Card, and Tab Bar.', 'Sürüm 4: her denetimde yeni bir cam, Card için iki cam ve Tab Bar.'),

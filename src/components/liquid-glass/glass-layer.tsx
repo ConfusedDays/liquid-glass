@@ -188,7 +188,7 @@ export type GlassLayerProps = {
    * moves. Default 0: a picture the size of the glass. Glass that only travels one way takes its
    * room that way alone (`{ y: 256 }`: up and down, as a stack of tiles does): the picture is that
    * much smaller. Glass that travels sideways but keeps its width (a toast under a swipe) says
-   * `fixedWidth`: its canvas then ends 8 px past the glass, with no columns to spare beside it.
+   * `fixedWidth`: its canvas then ends 8 px past the glass (14 with a `frame`), with no columns to spare beside it.
    */
   slack?: number | { x?: number; y?: number; fixedWidth?: boolean }
   /** Clear glass: CSS selector of elements left out of what it bends (glass that moves alongside it). */
@@ -1041,8 +1041,8 @@ export function GlassLayer({
         if (face?.rim && cover) face.rim.clear *= 1 - 0.9 * cover
         const faceRoom = face ? Math.ceil(2.5 * Math.max(FROSTED.frost, face.frost ?? 0, face.shadow.sigma)) + 2 : 0
         const frame = !face && tuned?.frame ? frameOf(darkGlass) : undefined
-        // (Its rim takes the colour of what lies this far off.)
-        const frameRoom = frame ? 26 : 0
+        // (Its rim takes the colour of what lies this far off. A `fixedWidth` glass may stand 16 px from the edge of the screen, and nothing of it may reach past that.)
+        const frameRoom = !frame ? 0 : fixedWidth ? 14 : 26
         const besideFor = (stretch: number) => Math.max(8, faceRoom, frameRoom, Math.ceil(reach * (1 + stretch) - w / 2 + 2), melt, swing, beside, outward, budSide ? Math.ceil(Math.abs(budSide)) + 10 : 0)
         const aboveFor = (stretch: number) => Math.max(10, faceRoom, frameRoom, Math.ceil(hy * (1 + stretch) - h / 2 + 2), melt, Math.ceil(beside / 3), outward, budRise ? Math.ceil(budRise) + 10 : 0)
         const padX = besideFor(most)
