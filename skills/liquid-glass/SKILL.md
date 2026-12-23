@@ -67,7 +67,7 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassButton` | index | `material` (`clear` \| `tinted`), `size`, `icon`, `iconPosition`, `tint`, `asChild` |
 | `GlassActionButton` | index | `onAction`, `pendingLabel`, `successLabel`, `resetAfter`, `size`, `sweep` (`true` or `{ change, from, colors }`: its success turns the whole page, as `sweepPage` does) |
 | `GlassTabs` | index | `options`, `value`, `onValueChange`, `aria-label`, `size` |
-| `GlassTabBar` | `glass-tab-bar` | `items` (`value`, `label`, `icon`, `disabled`), `aria-label`, `value` / `defaultValue`, `onValueChange`, and a `GlassTabBarPanel` for each value as `children` |
+| `GlassTabBar` | `glass-tab-bar` | `items` (`value`, `label`, `icon`, `disabled`), `aria-label`, `value` / `defaultValue`, `onValueChange`, `lens` (`frosted`, or `liquid` for a clear one with a bright rim), and a `GlassTabBarPanel` for each value as `children` |
 | `GlassSlideToConfirm` | index | `children` (the instruction, a string), `onConfirm`, `pendingLabel`, `successLabel`, `errorLabel`, `fillClassName`, `size` |
 | `GlassCard` | index | `surface` (`frosted`, or `clear` for sharp glass), `tintAmount` (`clear` `default` `tinted`, 0–1), `tintColor` (its opacity is the strength), `adaptive`, `live` when something moves behind it, `material` |
 | `GlassButtonGroup` | index | `GlassButtonGroupItem`, `GlassButtonGroupSeparator`, `GlassButtonGroupText`; `orientation`, `size`, `material`, `disabled` |
