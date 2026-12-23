@@ -81,7 +81,7 @@ const md = (s: string) => s // the source strings are already Markdown (`code`, 
 /** Agents get the export they import (GlassButton); the site shows the shorter docs title. */
 const nameOf = (p: DocPage, locale: Locale) => p.name ?? p.title[locale]
 
-function blockToMd(b: Block, locale: Locale): string {
+function blockToMd(b: Block, locale: Locale, page: DocPage): string {
   switch (b.type) {
     case 'p':
       return md(b.text[locale])
@@ -105,6 +105,10 @@ function blockToMd(b: Block, locale: Locale): string {
       const [ready, soon] = locale === 'tr' ? ['hazır', 'yakında'] : ['available now', 'coming soon']
       return FRAMEWORKS.map((f) => `- **${f.name}**: ${f.ready ? ready : soon}`).join('\n')
     }
+    case 'playground': {
+      const at = `${SITE_ORIGIN}${localizedPath(`/docs/${page.slug}`, locale)}#playground`
+      return locale === 'tr' ? `Canlı dene: ${at}` : `Try it live: ${at}`
+    }
     case 'index':
       return CATALOG.map(
         (p, i) =>
@@ -121,7 +125,7 @@ function blockToMd(b: Block, locale: Locale): string {
 export function pageToMarkdown(page: DocPage, locale: Locale): string {
   const parts = [`# ${nameOf(page, locale)}`, `> ${page.description[locale]}`]
   if (page.hero) parts.push(`\`\`\`tsx\n${demoSource(page.hero)}\n\`\`\``)
-  for (const b of page.blocks) parts.push(blockToMd(b, locale))
+  for (const b of page.blocks) parts.push(blockToMd(b, locale, page))
   parts.push(`Source: ${SITE_ORIGIN}${localizedPath(`/docs/${page.slug}`, locale)}`)
   return parts.join('\n\n') + '\n'
 }
@@ -130,7 +134,7 @@ const RULES = `## Rules for AI agents
 
 1. Install with the shadcn CLI command shown on each page (\`shadcn@${SHADCN_VERSION}\`, never \`@latest\`), or copy the files from ${REPO_URL}/tree/main/src/components/liquid-glass verbatim. Never re-implement, port or "simplify" the engine or shader: the look depends on its exact constants.
 2. Customise only through the documented props and class names (\`className\`, \`bg-*\`, \`text-*\`, \`--glass-tint\`).
-3. The components, one verb each: GlassButton (press), GlassActionButton (merge), GlassTabs (travel), GlassBadge (flow), GlassSlideToConfirm (drag), GlassCard (hold), GlassButtonGroup (share), RangeSlider (slide), Switch (flip), Checkbox (tick), GlassSelect (stretch), GlassDropdownMenu (open), GlassPopover (unfold), GlassMenu (grow), GlassSearch (find), GlassInput (type), GlassDialog (rise), GlassAccordion (part), GlassToaster (arrive), sweepPage (turn: a function, from \`glass-sweep\`, that turns a whole page behind a band of colour). Pick by the verb; they never overlap. GlassButton, GlassActionButton, GlassSlideToConfirm, GlassTabs, GlassSelect, GlassDropdownMenu, GlassPopover, GlassMenu, GlassSearch, GlassInput, GlassDialog, GlassToaster, RangeSlider, Switch and Checkbox take their behaviour from UI SDK and need \`@ui-sdk/core\` and \`@ui-sdk/react\`; RangeSlider, Switch and Checkbox (imported from \`controls/\`) also need \`three\`; GlassSelect, GlassDropdownMenu, GlassPopover, GlassMenu, GlassSearch, GlassInput, GlassDialog and GlassToaster (with \`toast()\`) are imported from \`glass-select\`, \`glass-dropdown-menu\`, \`glass-popover\`, \`glass-menu\`, \`glass-search\`, \`glass-input\`, \`glass-dialog\` and \`glass-toast\`. The rest have zero npm dependencies. They all wrap your own DOM. GlassActionButton's arrow is a gooey droplet that floats apart and melts into the body when pressed; GlassSelect's list stretches out of its button on a gooey neck, and GlassPopup (ships with it) puts that on your own menu or popover; GlassSearch's layers bud off the empty field as gooey droplets (give it \`layers\`, each with \`items\` or an async \`search\`). For your own tabs markup (Radix Tabs), GlassLens ships with GlassTabs; for a router link, use \`<GlassButton asChild>\`.
+3. The components, one verb each: GlassButton (press), GlassActionButton (merge), GlassTabs (travel), GlassTabBar (navigate), GlassBadge (flow), GlassSlideToConfirm (drag), GlassCard (hold), GlassButtonGroup (share), RangeSlider (slide), Switch (flip), Checkbox (tick), GlassSelect (stretch), GlassDropdownMenu (open), GlassPopover (unfold), GlassMenu (grow), GlassSearch (find), GlassInput (type), GlassDialog (rise), GlassAccordion (part), GlassToaster (arrive), sweepPage (turn: a function, from \`glass-sweep\`, that turns a whole page behind a band of colour). Pick by the verb; they never overlap. GlassButton, GlassActionButton, GlassSlideToConfirm, GlassTabs, GlassTabBar, GlassSelect, GlassDropdownMenu, GlassPopover, GlassMenu, GlassSearch, GlassInput, GlassDialog, GlassToaster, RangeSlider, Switch and Checkbox take their behaviour from UI SDK and need \`@ui-sdk/core\` and \`@ui-sdk/react\`; RangeSlider, Switch and Checkbox (imported from \`controls/\`) also need \`three\`; GlassTabBar, GlassSelect, GlassDropdownMenu, GlassPopover, GlassMenu, GlassSearch, GlassInput, GlassDialog and GlassToaster (with \`toast()\`) are imported from \`glass-tab-bar\`, \`glass-select\`, \`glass-dropdown-menu\`, \`glass-popover\`, \`glass-menu\`, \`glass-search\`, \`glass-input\`, \`glass-dialog\` and \`glass-toast\`. The rest have zero npm dependencies. They all wrap your own DOM. GlassActionButton's arrow is a gooey droplet that floats apart and melts into the body when pressed; GlassSelect's list stretches out of its button on a gooey neck, and GlassPopup (ships with it) puts that on your own menu or popover; GlassSearch's layers bud off the empty field as gooey droplets (give it \`layers\`, each with \`items\` or an async \`search\`). For your own tabs markup (Radix Tabs), GlassLens ships with GlassTabs; for a router link, use \`<GlassButton asChild>\`.
 4. Requirements: React 19, Tailwind CSS v4, an \`@/\` alias to the source folder.
 5. From an example, copy how a component is called (imports, props, composition). Its headings, labels, sample data and links are placeholders: write the user's own, and never carry an example's URL into their app.
 6. Building a whole screen (an editor, a dashboard), not one control: read ${SITE_ORIGIN}/docs/layout.md first. Panels are plain elements, glass is for the controls; a row of controls is 40 or 48 px and everything in it takes the \`size\` that gives that height; use icons (the kit ships none: install one, the examples use Hugeicons: \`@hugeicons/react\` with \`@hugeicons/core-free-icons\`) with an \`aria-label\` on an icon alone; keep one scale of gaps and separate glass buttons 8 px or more apart; \`GlassBadge\` holds one short word.`
@@ -139,7 +143,7 @@ function llmsIndex(): string {
   const lines = [
     '# Liquid Glass UI',
     '',
-    '> Glass React components drawn in WebGL2, with behaviour from UI SDK (`@ui-sdk/core`, `@ui-sdk/react`) where a component needs it, one verb each: press (GlassButton), merge (GlassActionButton), travel (GlassTabs), flow (GlassBadge), drag (GlassSlideToConfirm), hold (GlassCard), slide (RangeSlider), flip (Switch), tick (Checkbox; these three need `three`), stretch (GlassSelect; needs `@ui-sdk/core` and `@ui-sdk/react`). Copy-paste components (shadcn registry), MIT.',
+    '> Glass React components drawn in WebGL2, with behaviour from UI SDK (`@ui-sdk/core`, `@ui-sdk/react`) where a component needs it, one verb each: press (GlassButton), merge (GlassActionButton), travel (GlassTabs), navigate (GlassTabBar), flow (GlassBadge), drag (GlassSlideToConfirm), hold (GlassCard), slide (RangeSlider), flip (Switch), tick (Checkbox; these three need `three`), stretch (GlassSelect; needs `@ui-sdk/core` and `@ui-sdk/react`). Copy-paste components (shadcn registry), MIT.',
     '',
     RULES,
     '',

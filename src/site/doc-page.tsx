@@ -14,6 +14,7 @@ import { GROUPS, PAGES, REGISTRY, SOON, badgeOf, pageBySlug, type Block, type Do
 import { DEMOS } from '@/docs/demos'
 import { cn } from '@/lib/utils'
 
+import { CardPlayground } from './card-playground'
 import { GitHubMark, Inline, Stage, column } from './chrome'
 import { CodeBlock, InstallCommand } from './code'
 import { ComponentGrid } from './component-grid'
@@ -321,6 +322,8 @@ function BlockView({ block, locale }: { block: Block; locale: Locale }) {
       return <ComponentGrid locale={locale} />
     case 'frameworks':
       return <Frameworks locale={locale} />
+    case 'playground':
+      return <CardPlayground locale={locale} />
   }
 }
 
