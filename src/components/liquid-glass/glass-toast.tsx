@@ -82,15 +82,17 @@ export type GlassToastProps = {
  * The toast's own glass: that of every surface that opens over the page (Dialog's pane,
  * GlassPopup's surfaces and the accordion have the same values). Card's saturation under a 60%
  * tint (white, or black on a dark page), a 10.25 px frost that lets 11% of the sharp page through
- * and is a little heavier at the rim, a bend that stays close to the edge, and a 0.3 px line:
- * black at 8% on light glass, white at 79% on dark. No light of its own: a toast is a surface.
+ * and is a little heavier at the rim, a bend that stays close to the edge, in the frame of a
+ * frosted Card (`frame`): the light on its rim, the dark line outside it, and its corners. No
+ * light of its own: a toast is a surface.
  */
 const TINT = 0.6
 const BLUR = 10.25
 const OPTICS: GlassOptics = {
   bendMode: 'radial',
+  frame: true,
   borderColor: '#000000',
-  borderAlpha: 0.08,
+  borderAlpha: 0,
   borderWidth: 0.3,
   frostMix: 0.89,
   frostEdge: 1.15,
@@ -104,13 +106,13 @@ const OPTICS: GlassOptics = {
   cursorLight: false,
   shadow: 0,
 }
-const DARK = { tintColor: '#000000', borderColor: '#ffffff', borderAlpha: 0.79 }
+const DARK = { tintColor: '#000000', borderColor: '#ffffff', borderAlpha: 0 }
 /**
  * The toasts travel over a page that stays where it is: back as a newer one arrives, apart as
  * the stack opens, aside under a swipe. Each takes its picture of that page this many px wider
  * than itself and reads from it while it moves, instead of picturing the page again on every
  * frame; one that goes further takes one more. A toast keeps its width (`fixedWidth`), so its
- * canvas ends 8 px past it: on a phone a toast stands 16 px from the edge of the screen, and
+ * canvas ends 14 px past it: on a phone a toast stands 16 px from the edge of the screen, and
  * nothing of it may reach past that edge (iOS would count it into the width of the page).
  */
 const SLACK = { x: 96, y: 240, fixedWidth: true }
@@ -352,7 +354,12 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
     const timer = window.setTimeout(() => setKept(false), 320)
     return () => clearTimeout(timer)
   }, [count])
-  // Yours over the toast's own; a line colour or opacity of yours applies to dark glass too.
+  // Yours over the toast's own; a line colour, width or opacity of yours draws that line inside the frame, on dark glass too.
+  const line = (alpha: number) => ({
+    ...(optics?.borderColor !== undefined || optics?.borderWidth !== undefined ? { borderAlpha: alpha } : null),
+    ...(optics?.borderColor !== undefined ? { borderColor: optics.borderColor } : null),
+    ...(optics?.borderAlpha !== undefined ? { borderAlpha: optics.borderAlpha } : null),
+  })
   const glass = useMemo<Glass>(
     () => ({
       tint,
@@ -361,9 +368,9 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
       gather,
       moved,
       seen: setRegion,
-      optics: { ...OPTICS, ...optics, dark: { ...DARK, ...(optics?.borderColor ? { borderColor: optics.borderColor } : null), ...(optics?.borderAlpha !== undefined ? { borderAlpha: optics.borderAlpha } : null), ...optics?.dark } },
+      optics: { ...OPTICS, ...line(0.08), ...optics, dark: { ...DARK, ...line(0.79), ...optics?.dark } },
     }),
-    // (`moved` does the same for as long as the toaster lives.)
+    // (`moved` does the same for as long as the toaster lives; `line` reads only `optics`.)
     [tint, blur, side, gather, optics],
   )
   // A press on the pile opens it: on a toast, not on one of its buttons, and not at the end of a swipe.
