@@ -3506,6 +3506,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.30',
+    date: '2026-12-23',
+    title: t('Buttons in a dialog keep their edges.', 'İletişim kutusundaki düğmeler kenarlarını koruyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'A button in a dialog or a popover could lose part of its glass where it lay over a button of the page behind it. Buttons still melt together within the same dialog. Thanks to MuChuan129.',
+          'İletişim kutusundaki ya da Popover içindeki bir düğme, arkadaki sayfada bir düğmenin üstüne geldiğinde camının bir kısmını kaybedebiliyordu. Aynı iletişim kutusundaki düğmeler hâlâ birbirine kavuşuyor. MuChuan129\'a teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.29',
     date: '2026-12-23',
     title: t('Select: search and groups for a long list.', 'Select: uzun listeler için arama ve gruplar.'),
