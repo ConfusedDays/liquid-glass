@@ -1603,6 +1603,7 @@ export default function Demo() {
 - A native range input does the work: arrow keys, Home, End and Page Up / Down, and screen readers announce the value.
 - The `label` names the input.
 - With reduced motion the glass follows without springs.
+- Without WebGL2 it is a plain track with a white thumb.
 
 Source: https://liquidglass.onemorethink.dev/docs/slider
 
@@ -1690,6 +1691,7 @@ export default function Demo() {
 - A `<button role="switch">` with `aria-checked`: Space and Enter flip it.
 - The `label` is a real `<label>` tied to the button.
 - With reduced motion the knob simply jumps.
+- Without WebGL2 it is a plain track with a white knob.
 
 Source: https://liquidglass.onemorethink.dev/docs/switch
 
@@ -1782,6 +1784,7 @@ export default function Demo() {
 - A `<button role="checkbox">` with `aria-checked`: Space toggles it.
 - The `label` is a real `<label>` tied to the button.
 - With reduced motion the mark and the cap change without springs.
+- Without WebGL2 it is a plain box with its mark.
 
 Source: https://liquidglass.onemorethink.dev/docs/checkbox
 
