@@ -752,8 +752,9 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     renderer.setScreen(picture, vw, vh, style.blur, slot)
     return true
   }
-  canvas.width = PW
-  canvas.height = PH
+  // (A size written again, even the same one, throws the canvas's memory away and makes it anew.)
+  if (canvas.width !== PW) canvas.width = PW
+  if (canvas.height !== PH) canvas.height = PH
   // As large as the window, scrollbars included (see the band).
   canvas.style.width = `${W}px`
   canvas.style.height = `${H}px`
@@ -1252,8 +1253,10 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   /** The band's front has left the screen from here on: nothing of the old page is left. */
   const gone = ((ring ? reach : 1 + S.curve + zone / along) - travel.start) / (travel.end - travel.start)
 
-  canvas.width = Math.round(W * dpr)
-  canvas.height = Math.round(H * dpr)
+  const pw = Math.round(W * dpr)
+  const ph = Math.round(H * dpr)
+  if (canvas.width !== pw) canvas.width = pw
+  if (canvas.height !== ph) canvas.height = ph
   // As large as the window, scrollbars included (`100%` of a fixed box leaves a classic scrollbar
   // out): a band squeezed into less would stand a few pixels off everything measured on the page.
   canvas.style.width = `${W}px`
@@ -1579,12 +1582,20 @@ export function warmSweep(control?: Element, from: SweepFrom = SWEEP.from): () =
   let timer = 0
   let idle = 0
   let stopped = false
+  /** The first picture may lack the page's icons, which it is the first to ask for: it is made once more when they are there. */
+  let again = true
+  const lean = () => {
+    if (!control?.isConnected) return
+    const { at, keep, span, above } = sweepFrom(control, from)
+    warmLean(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, soft: roomOf(keep), above, skip: keep && ((element) => element === keep) }, () => {
+      if (!again || stopped) return
+      again = false
+      steps.push(lean)
+      later()
+    })
+  }
   const steps: (() => void)[] = [
-    () => {
-      if (!control?.isConnected) return
-      const { at, keep, span, above } = sweepFrom(control, from)
-      warmLean(at, { span: span ?? Math.min(innerWidth, innerHeight), keep, soft: roomOf(keep), above, skip: keep && ((element) => element === keep) })
-    },
+    lean,
     () => void (SWEEP.look === 'wave' && waveOf() ? null : bandOf()),
   ]
   const next = () => {

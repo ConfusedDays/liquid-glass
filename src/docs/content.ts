@@ -3526,6 +3526,22 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.36',
+    date: '2026-12-23',
+    title: t('The first pull of a slide takes no picture of the page.', 'Kaydırmanın ilk çekişi sayfanın resmini almıyor.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'sweep',
+        also: ['slide-to-confirm'],
+        text: t(
+          'The lean begins with the picture of the page `warmSweep` made ahead of it, when nothing on the page has changed since; after any change (the theme, a scroll, a text, a font, a focus) it takes its own, as before. That is one picture less just as the thumb begins to move. The sweep also keeps its canvases and textures from one turn to the next where the size is the same, and lets go of the ones made for sizes the window no longer has. Every frame looks as it did. From the work of Yusang-park and ConfusedDays.',
+          'Sayfada o zamandan beri hiçbir şey değişmediyse bükülme, `warmSweep`\'in önceden aldığı sayfa resmiyle başlıyor; bir değişiklikten sonra (tema, kaydırma, yazı, yazı tipi, odak) eskisi gibi kendi resmini alıyor. Tam topuz hareket etmeye başlarken bir resim eksiliyor. Dönüş, boyut aynıysa tuvallerini ve dokularını bir sonrakine saklıyor, pencerenin artık olmadığı boyutlar için yapılanları da bırakıyor. Her kare eskisi gibi görünüyor. Yusang-park ve ConfusedDays\'in çalışmasından.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.35',
     date: '2026-12-23',
     title: t('Switch, Checkbox and Slider show without WebGL2.', 'Switch, Checkbox ve Slider WebGL2 olmadan da görünüyor.'),
