@@ -109,8 +109,9 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'slide-to-confirm',
     title: 'GlassSlideToConfirm',
-    description: 'Drag: a slide-to-confirm track whose glass thumb is dragged to the end to run one deliberate action.',
+    description: 'Drag: a slide-to-confirm track whose glass thumb is dragged to the end to run one deliberate action. Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-slide-to-confirm.tsx')],
+    dependencies: ['@ui-sdk/core'],
   },
   {
     name: 'card',
@@ -1145,6 +1146,13 @@ const [view, setView] = useState('week')
         ],
       },
       { type: 'install', item: 'slide-to-confirm' },
+      {
+        type: 'p',
+        text: t(
+          'The behaviour (the native range input that takes the focus, the arrow keys, a screen reader\'s own gestures, ARIA) comes from UI SDK\'s Slider, so Slide to Confirm needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (odağı alan yerel range input, ok tuşları, ekran okuyucunun kendi hareketleri, ARIA) UI SDK\'nın Slider\'ından gelir; bu yüzden Slide to Confirm `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
       h('Usage', 'Kullanım'),
       {
         type: 'code',
@@ -1216,9 +1224,9 @@ const [view, setView] = useState('week')
       {
         type: 'list',
         items: [
-          t('A real `role="slider"` named by its label, with `aria-valuenow` kept in step with the thumb.', 'Etiketiyle adlandırılan gerçek bir `role="slider"`; `aria-valuenow` topuzla birlikte güncellenir.'),
-          t('Arrow keys move the thumb in tenths, Page Up and Page Down in quarters, Home returns it and End confirms. Holding Space or Enter glides it to the end; letting go early springs it back.', 'Ok tuşları topuzu onda bir, Page Up ve Page Down dörtte bir oynatır; Home geri döndürür, End onaylar. Space ya da Enter basılı tutulunca topuz sona süzülür; erken bırakılırsa geri yaylanır.'),
-          t('A `role="status"` region announces the pending, success and error labels. While pending or confirmed the slider is `aria-disabled`.', 'Bir `role="status"` bölgesi bekleme, başarı ve hata etiketlerini duyurur. Beklemede ya da onaylıyken kaydırıcı `aria-disabled` olur.'),
+          t('A native range input named by the instruction, over the whole track: a phone\'s screen reader finds it anywhere on it and moves it with its own gestures. Its value is where the slide was sent: a step, the end, or back at the start.', 'Adını yönergeden alan, rayın tamamını kaplayan yerel bir range input: telefonun ekran okuyucusu onu rayın her yerinde bulur ve kendi hareketleriyle oynatır. Değeri kaydırmanın gönderildiği yerdir: bir adım, son ya da yeniden baş.'),
+          t('Arrow keys move the thumb in tenths, Page Up and Page Down in fifths, Home returns it and End confirms. Holding Space or Enter glides it to the end; letting go early springs it back.', 'Ok tuşları topuzu onda bir, Page Up ve Page Down beşte bir oynatır; Home geri döndürür, End onaylar. Space ya da Enter basılı tutulunca topuz sona süzülür; erken bırakılırsa geri yaylanır.'),
+          t('A `role="status"` region announces the pending, success and error labels. While pending or confirmed the slider keeps the focus and is `aria-readonly`.', 'Bir `role="status"` bölgesi bekleme, başarı ve hata etiketlerini duyurur. Beklemede ya da onaylıyken kaydırıcı odağı korur ve `aria-readonly` olur.'),
           t('Success is never colour alone: the chevron becomes a check and the label is written beside it.', 'Başarı yalnız renkle anlatılmaz: ok onay işaretine dönüşür ve etiket yanına yazılır.'),
           t('Vertical page scroll still works over the control on touch. With reduced motion each state shows at once.', 'Dokunmatik ekranda bileşenin üstünde dikey kaydırma çalışmaya devam eder. Hareketi azalt açıksa her durum anında gösterilir.'),
         ],
@@ -3459,8 +3467,8 @@ SWEEP.colors = GREEN`,
       {
         type: 'p',
         text: t(
-          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `role="slider"`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box\'s padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
-          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `role="slider"` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Resim, kutunun iç boşluğu boyunca (dördünün en darı kadar) kenardan içeri doğru söner; böylece camın o boşluğa düşürdüğü şey, başarıyla biten topuzun ışığı da, onunla birlikte söner ve hiçbir zaman bir çizgide kesilmez. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
+          'A Slide to Confirm is pulled before it is confirmed, and the page can lean in with the pull: `pullPage(slider)` draws the page in a little as the thumb goes, and takes it back with the thumb when it is let go early. The `sweepPage` that the slide\'s `onConfirm` calls carries on from where the slide left the page. Give it the slide itself, the element with `data-glass-value`. A box around the slide marked `data-sweep-keep` is what the page leans in around, instead of the track alone: a held thumb\'s shadow falls outside the track, and the picture of the page would cut it off there. The picture fades out over the box\'s padding, from its edge inwards (over the narrowest of the four), so what the glass casts into that room, the light of a thumb that ended in success too, fades with it and is never cut on a line. Something above the control that moves by itself (a marquee) is marked `data-sweep-above`, and the lean stops short of it.',
+          'Bir Slide to Confirm onaylanmadan önce çekilir ve sayfa bu çekişle birlikte bükülebilir: `pullPage(slider)`, topuz ilerledikçe sayfayı biraz içe çeker, topuz erken bırakılırsa onunla birlikte geri verir. Kaydırmanın `onConfirm`\'ünde çağrılan `sweepPage`, sayfayı kaydırmanın bıraktığı yerden devralır. Ona kaydırmanın kendisini ver: `data-glass-value` taşıyan elemanı. Kaydırmanın çevresinde `data-sweep-keep` ile işaretli bir kutu varsa sayfa yalnızca rayın değil o kutunun etrafında bükülür: tutulan topuzun gölgesi rayın dışına düşer ve sayfanın resmi onu orada keserdi. Resim, kutunun iç boşluğu boyunca (dördünün en darı kadar) kenardan içeri doğru söner; böylece camın o boşluğa düşürdüğü şey, başarıyla biten topuzun ışığı da, onunla birlikte söner ve hiçbir zaman bir çizgide kesilmez. Kontrolün üstünde kendi kendine hareket eden bir şey (kayan bir yazı) `data-sweep-above` ile işaretlenir; bükülme ona varmadan durur.',
         ),
       },
       {
@@ -3472,7 +3480,7 @@ import { GlassSlideToConfirm } from '@/components/liquid-glass'
 import { pullPage, sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 
 const slide = useRef<HTMLDivElement>(null)
-const slider = () => slide.current?.querySelector('[role="slider"]')
+const slider = () => slide.current?.querySelector('[data-glass-value]')
 
 // The page leans in as the thumb is pulled. What it returns stops it.
 useEffect(() => {
@@ -3538,7 +3546,7 @@ function turnTheme(next: 'light' | 'dark', button: Element) {
           { name: 'above', type: 'number', description: t('A line of the viewport the lean does not reach above, in CSS px from its top: what runs by itself up there (a marquee) is left alone. `sweepFrom` gives the bottom of anything above the control marked `data-sweep-above`.', 'Bükülmenin üstüne çıkmadığı çizgi, görünüm alanının tepesinden CSS px: orada kendi kendine hareket eden şey (kayan bir yazı) olduğu gibi bırakılır. `sweepFrom`, kontrolün üstünde `data-sweep-above` ile işaretli şeylerin alt kenarını verir.') },
           { name: 'tune', type: 'Partial<typeof SWEEP>', description: t('Numbers of `SWEEP` for this turn alone (see "A turn of its own"). `from` and `colors` win over it.', '`SWEEP` sayılarından yalnızca bu dönüş için geçerli olanlar ("Kendi sayılarıyla bir dönüş" bölümüne bak). `from` ve `colors` ondan önce gelir.') },
           { name: 'sweepFrom(control, from?)', type: '(Element, from?) => { at, keep, under, span, above, from }', description: t('What a sweep from a control is given, ready to spread into `sweepPage`. The point is where the wave comes from: on a side, the place of that side in line with the control; with `center`, the control\'s middle, or for a slide the far end of its track, where the slide ended.', 'Bir kontrolden başlayan dönüşe verilecekler, `sweepPage`\'e yayılmaya hazır. Nokta dalganın geldiği yerdir: bir kenarda, o kenarın kontrolle aynı hizadaki yeri; `center` ile kontrolün ortası, bir kaydırmada ise rayın uzak ucu, yani kaydırmanın bittiği yer.') },
-          { name: 'pullPage(slider, from?)', type: '(Element, from?) => () => void', description: t('The page leans in as a slide is pulled, before its sweep; `slider` is the element with `role="slider"`. Returns what stops it.', 'Sayfa, dönüşten önce, kaydırma çekilirken bükülür; `slider`, `role="slider"` taşıyan elemandır. Bunu durduran fonksiyonu döndürür.') },
+          { name: 'pullPage(slider, from?)', type: '(Element, from?) => () => void', description: t('The page leans in as a slide is pulled, before its sweep; `slider` is the element with `data-glass-value`. Returns what stops it.', 'Sayfa, dönüşten önce, kaydırma çekilirken bükülür; `slider`, `data-glass-value` taşıyan elemandır. Bunu durduran fonksiyonu döndürür.') },
           { name: 'warmSweep(control?, from?)', type: '(Element?, from?) => () => void', description: t('Makes what the first sweep needs ahead of it, while the page is idle: the lean\'s picture of the page and the shaders of the lean and of the wave. Made as they are first needed, they are made in the middle of the gesture, and the first turn drops frames a repeat does not. `pullPage` calls it by itself, `SWEEP.warm` ms after it is called (0: never); call it yourself for a sweep that starts from a button. Returns what stops it.', 'İlk dönüşün ihtiyaç duyduklarını, sayfa boştayken önceden hazırlar: bükülmenin sayfa resmini, bükülmenin ve dalganın shader\'larını. İlk gerektikleri anda hazırlanırlarsa hareketin ortasında hazırlanırlar ve ilk dönüş, tekrarın kaçırmadığı kareleri kaçırır. `pullPage` onu kendisi çağırır, çağrılmasından `SWEEP.warm` ms sonra (0: hiç); bir düğmeden başlayan dönüş için kendin çağır. Bunu durduran fonksiyonu döndürür.') },
           { name: 'SWEEP', type: 'object', description: t('The defaults every sweep reads as it begins: `from`, `colors`, and the numbers of the turn (see above).', 'Her dönüşün başlarken okuduğu varsayılanlar: `from`, `colors` ve dönüşün sayıları (yukarıya bak).') },
         ],
@@ -3606,6 +3614,22 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'Card takes `slack`: a card that grows or travels over a still page keeps reading the picture of the page it has, instead of taking one on every frame. Left out, nothing changes.',
           'Card `slack` alıyor: duran bir sayfanın üstünde büyüyen ya da ilerleyen kart, her karede sayfanın yeni bir resmini çekmek yerine elindekini okumayı sürdürür. Verilmezse hiçbir şey değişmez.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.32',
+    date: '2026-12-23',
+    title: t('Slide to Confirm stands on UI SDK\'s Slider.', 'Slide to Confirm artık UI SDK\'nın Slider\'ı üstünde.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        also: ['sweep'],
+        text: t(
+          'Slide to Confirm takes its keyboard, focus and ARIA from UI SDK\'s Slider: a native range input lies unseen over the track, which a phone\'s screen reader can move with its own gestures. It looks and moves as before, but now needs `@ui-sdk/core` and `@ui-sdk/react`; the install command adds them. Page Up and Page Down move it in fifths (they were quarters), and a disabled `<fieldset>` around it disables it. If you call `pullPage` or `sweepFrom` with the slide, update `glass-sweep.ts` with it.',
+          'Slide to Confirm klavyesini, odağını ve ARIA\'sını UI SDK\'nın Slider\'ından alıyor: rayın üstünde görünmeyen yerel bir range input duruyor ve telefonun ekran okuyucusu onu kendi hareketleriyle oynatabiliyor. Görünüm ve hareket aynı; ama artık `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyuyor, kurulum komutu onları ekliyor. Page Up ve Page Down beşte bir oynatıyor (eskiden dörtte birdi) ve çevresindeki devre dışı bir `<fieldset>` onu da devre dışı bırakıyor. `pullPage` ya da `sweepFrom`\'a kaydırmayı veriyorsan `glass-sweep.ts` dosyasını da birlikte güncelle.',
         ),
       },
     ],

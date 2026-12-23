@@ -22,13 +22,13 @@
 const tap = (sel, extra = {}) => ['tap', { sel, ...extra }]
 
 export const PAGES = [
-  { slug: 'landing', path: '/', settle: 4200, steps: [['drag', { sel: '[role=slider]', page: true }, [0.12, 0.5], [1.05, 0.5], 28, 22]], after: 3500, frameSteps: [['focus', { sel: '[role=slider]', page: true }], ['key', 'End']] },
+  { slug: 'landing', path: '/', settle: 4200, steps: [['drag', { sel: ':is([data-glass-value],[role=slider])', page: true }, [0.12, 0.5], [1.05, 0.5], 28, 22]], after: 3500, frameSteps: [['focus', { sel: ':is([data-glass-value] input,[role=slider])', page: true }], ['key', 'End']] },
   { slug: 'docs', path: '/docs', settle: 3500, steps: [['fling', 600]], after: 2500 },
   { slug: 'button', steps: [tap('button')] },
   { slug: 'action-button', steps: [tap('button')], after: 3500 },
   { slug: 'tabs', steps: [tap('[role=radio]', { text: 'Month' }), ['wait', 900], tap('[role=radio]', { text: 'Day' })] },
   { slug: 'badge', steps: [['wait', 1500]] },
-  { slug: 'slide-to-confirm', steps: [['drag', { sel: '[role=slider]' }, [0.15, 0.5], [1.02, 0.5], 28, 22]], after: 2500, frameSteps: [['focus', { sel: '[role=slider]' }], ['key', 'End']] },
+  { slug: 'slide-to-confirm', steps: [['drag', { sel: ':is([data-glass-value],[role=slider])' }, [0.15, 0.5], [1.02, 0.5], 28, 22]], after: 2500, frameSteps: [['focus', { sel: ':is([data-glass-value] input,[role=slider])' }], ['key', 'End']] },
   { slug: 'card', steps: [['wait', 1500]] },
   { slug: 'slider', steps: [['drag', { sel: '[role=group]' }, [0.42, 0.5], [0.85, 0.5], 24, 22]] },
   { slug: 'switch', steps: [tap('[role=switch]'), ['wait', 900], tap('[role=switch]')] },
