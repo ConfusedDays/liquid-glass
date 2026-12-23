@@ -3494,6 +3494,28 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.28',
+    date: '2026-12-23',
+    title: t('Switch cancels a drag when disabled, and a menu button keeps its size in a scaled panel.', 'Switch devre dışı kalınca sürüklemeyi iptal ediyor, menü düğmesi de ölçeklenen panelde boyutunu koruyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'switch',
+        text: t(
+          'Releasing a Switch disabled during a drag leaves its value alone. Once enabled again, it responds to the first press of Space. Thanks to zy19940510.',
+          'Sürüklerken devre dışı bırakılan Switch, bırakıldığında değerini koruyor. Yeniden etkinleştirildiğinde boşluk tuşuna ilk basışta yanıt veriyor. zy19940510\'a teşekkürler.',
+        ),
+      },
+      {
+        kind: 'fixed',
+        text: t(
+          'The button of a Select, Dropdown Menu or Popover inside a scaled parent, such as a panel that grows as it opens, has its glass at its own size and place. It used to be drawn at the wrong size and off to one side, and could stay that way once the panel had settled. Thanks to HEOJUNFO.',
+          'Ölçeklenen bir kutunun, örneğin büyüyerek açılan bir panelin içindeki Select, Dropdown Menu ya da Popover düğmesinin camı artık kendi boyutunda ve yerinde duruyor. Eskiden yanlış boyutta ve yana kaymış çiziliyor, panel yerine oturduktan sonra da öyle kalabiliyordu. HEOJUNFO\'ya teşekkürler.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.27',
     date: '2026-12-22',
     title: t('Glass buttons and triggers show keyboard focus again.', 'Cam düğmeler ve tetikleyiciler klavye odağını yeniden gösteriyor.'),
