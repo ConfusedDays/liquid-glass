@@ -21,6 +21,8 @@ export type Block =
   | { type: 'index' }
   /** The frameworks the kit is for (`FRAMEWORKS`), each with its mark: here, or coming soon. */
   | { type: 'frameworks' }
+  /** The Card's glasses to try, with their props as controls (src/site/card-playground.tsx). */
+  | { type: 'playground' }
 
 /**
  * The frameworks the kit is for: the ones UI SDK has a package for (`@ui-sdk/<id>`). The
@@ -105,6 +107,13 @@ const ITEMS: RegistryItem[] = [
     entries: [liquid('glass-action-button.tsx')],
   },
   { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx'), liquid('glass-counter.tsx')], dependencies: ['@ui-sdk/core'] },
+  {
+    name: 'tab-bar',
+    title: 'GlassTabBar',
+    description: 'Navigate: a floating tab bar. The selection lifts into a lens and follows a drag; past either end the bar stretches and springs back. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-tab-bar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
   { name: 'badge', title: 'GlassBadge', description: 'Flow: a glass badge with its text flowing through the lens.', entries: [liquid('glass-badge.tsx')] },
   {
     name: 'slide-to-confirm',
@@ -115,7 +124,7 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'card',
     title: 'GlassCard',
-    description: 'Hold: a frosted glass card that holds your content while its rim bends what slides behind.',
+    description: 'Hold: a glass card, frosted or clear, that holds your content and adapts to what is behind it.',
     entries: [liquid('glass-card.tsx')],
   },
   {
@@ -363,6 +372,22 @@ export function Hero() {
           'Each component page shows one glass on its own. A real screen (an editor, a dashboard, a settings page) holds many at once, and the layout is yours: panels, grid and spacing are your own plain markup. The heights and the 8 px between glass buttons are the kit\'s and always hold. The gaps are starting points: where your project has a spacing scale, use its tokens.',
           'Her bileşen sayfası tek bir camı tek başına gösterir. Gerçek bir ekranda (bir editör, bir pano, bir ayarlar sayfası) aynı anda pek çoğu durur ve yerleşim senindir: paneller, ızgara ve boşluklar kendi düz işaretlemen. Boylar ve cam butonlar arasındaki 8 px kitindir, her zaman geçerlidir. Boşluklar başlangıç değeridir: projenin bir boşluk ölçeği varsa onun değerlerini kullan.',
         ),
+      },
+      h('Three surfaces', 'Üç yüzey'),
+      {
+        type: 'p',
+        text: t(
+          'The kit draws three kinds of glass. `hybrid`, the default, is frosted and calm in the middle, so text reads on it, with a clear rim that bends what is behind it; its light comes from the side the pointer is on. On a dark page its light is that of `liquid`. `liquid` is clear all through, with a bright rim. `frosted` is milky to its edge, and is what a Card is made of by default; a Card can also be `clear`. The lens that moves over Tabs and Tab Bar is clear on `hybrid` and `liquid`. Only the glass changes; motion, keyboard and props stay the same. Set it once for the whole app, or give one component its own `surface`: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search and Input take it. What opens out of them keeps its own frosted glass in Card\'s frame, as Dialog does, and the other components have one glass. `tint`, `blur` and `optics` belong to `liquid`: a component you give one of them stays `liquid`, unless its `surface` or a provider says otherwise. The optics of `frosted`, which `hybrid` builds on, are ported from the open-source `unzoid/liquid-glass` (MIT).',
+          'Kit üç tür cam çizer. Varsayılan `hybrid` ortada buzlu ve sakindir, bu yüzden üstünde yazı okunur; kenarı berraktır ve arkasını büker. Işığı imlecin olduğu yandan gelir. Koyu sayfada ışığı `liquid` camının ışığıdır. `liquid` baştan sona berraktır, kenarı parlaktır. `frosted` kenarına kadar sütlüdür ve Card\'ın varsayılan camıdır; Card ayrıca `clear` olabilir. Tabs ve Tab Bar\'ın üstünde gezen mercek `hybrid` ve `liquid` camda berraktır. Yalnız cam değişir; hareket, klavye ve prop\'lar aynı kalır. Bütün uygulama için bir kez ver ya da tek bir bileşene kendi `surface` değerini ver: Button, Action Button, Button Group, Tabs, Tab Bar, Card, Select, Dropdown Menu, Popover, Menu, Search ve Input alıyor. Bunlardan açılan yüzeyler, Dialog gibi, kendi buzlu camında kalır ve Card\'ın çerçevesini taşır; öteki bileşenlerin tek bir camı var. `tint`, `blur` ve `optics` `liquid` içindir: bunlardan birini verdiğin bileşen, kendi `surface` değeri ya da bir sağlayıcı başka bir şey demedikçe `liquid` kalır. `hybrid`\'in de üzerine kurulduğu `frosted` yüzeyinin optiği açık kaynak `unzoid/liquid-glass` projesinden (MIT) taşındı.',
+        ),
+      },
+      {
+        type: 'code',
+        code: `import { GlassSurfaceProvider } from '@/components/liquid-glass/glass-surface'
+
+<GlassSurfaceProvider surface="liquid">
+  <App />
+</GlassSurfaceProvider>`,
       },
       h('Glass on the controls, plain panels', 'Cam kontrollerde, paneller düz'),
       {
@@ -735,10 +760,11 @@ and do not modify the files in components/liquid-glass/.`,
         rows: [
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButton`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButton` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends the page; tinted uses the background colour.', 'Clear sayfayı büker; tinted arka plan rengini kullanır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; yalnız clear cam. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint` verirsen `liquid`.') },
           { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: t('Height 32, 40, 48 or 64 px.', 'Yükseklik 32, 40, 48 ya da 64 px.') },
           { name: 'icon', type: 'ReactNode', description: t('An icon element (e.g. a Hugeicons icon).', 'Bir ikon öğesi (ör. Hugeicons ikonu).') },
           { name: 'iconPosition', type: "'start' | 'end'", default: "'end'", description: t('Which side the icon sits on.', 'İkonun hangi tarafta durduğu.') },
-          { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass only: how much tint covers the backdrop (0–1).', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1).') },
+          { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass only: how much tint covers the backdrop (0–1). Left out, glass with text behind it covers 0.85 and blurs by 3 px, as Card does, so the label reads.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1). Verilmezse, arkasında yazı olan cam Card gibi 0.85 örter ve 3 px bulanıklaştırır; böylece etiket okunur.') },
           { name: 'asChild', type: 'boolean', default: 'false', description: t('Put the glass on the single child element instead of a `<button>`.', 'Camı `<button>` yerine tek çocuk öğeye koy.') },
           { name: 'pull', type: 'boolean', default: 'true', description: t('Hold and drag: the button follows the pointer a little way, stretches along the pull and swings back when let go.', 'Basılı tutup sürükle: buton imlecin peşinden biraz gelir, çekiş yönünde uzar, bırakınca yerine yaylanır.') },
           { name: '…rest', type: 'button attributes', description: t('Passed to the button: `onClick`, `disabled`, `type`, and UI SDK\'s `pendingAnnouncement` and `focusableWhenDisabled`.', 'Butona aktarılır: `onClick`, `disabled`, `type` ve UI SDK\'nın `pendingAnnouncement` ile `focusableWhenDisabled` prop\'ları.') },
@@ -872,6 +898,7 @@ and do not modify the files in components/liquid-glass/.`,
             ),
           },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('As on GlassButton.', 'GlassButton\'daki gibi.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; yalnız clear cam. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint` verirsen `liquid`.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height 32, 40 or 48 px.', 'Yükseklik 32, 40 ya da 48 px.') },
           { name: '…rest', type: 'button attributes', description: t('Passed to the `<button>` (not `onClick`: use `onAction`).', '`<button>`\'a aktarılır (`onClick` değil: `onAction` kullan).') },
         ],
@@ -976,6 +1003,13 @@ const [view, setView] = useState('week')
           ),
         ],
       },
+      {
+        type: 'p',
+        text: t(
+          'Where the page has text behind the track, the track covers it and the labels turn a shade stronger, so the options read. A `bg-*` class of your own on the track turns that off.',
+          'Rayın arkasında sayfanın yazısı varsa ray onu örter, etiketler bir ton koyulaşır; böylece seçenekler okunur. Raya kendi `bg-*` sınıfını verirsen bu kapanır.',
+        ),
+      },
       h('API reference', 'API referansı'),
       {
         type: 'props',
@@ -986,6 +1020,7 @@ const [view, setView] = useState('week')
           { name: 'aria-label', type: 'string', description: t('Required: names the group for screen readers.', 'Zorunlu: grubu ekran okuyuculara adlandırır.') },
           { name: 'name', type: 'string', description: t('Submits the selected value under this name with the form around it.', 'Seçili değeri, çevresindeki formla bu adla gönderir.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Segment height 28, 32 or 40 px.', 'Bölüm yüksekliği 28, 32 ya da 40 px.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; `hybrid` and `frosted` make the track glass too. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you colour it with your own classes.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; `hybrid` ve `frosted` rayı da cam yapar. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; kendi sınıflarınla renklendirirsen `liquid`.') },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'highlightClassName', type: 'string', default: "'bg-white dark:bg-neutral-700'", description: t('Classes of the resting pill; its background is the lens colour.', 'Duran hapın sınıfları; arka planı merceğin rengidir.') },
           { name: 'GlassLens value', type: 'string | number | null', description: t('Your own markup: the selected value; any change moves the lens.', 'Kendi işaretlemen: seçili değer; her değişiklik merceği taşır.') },
@@ -1000,6 +1035,110 @@ const [view, setView] = useState('week')
           t('Radiogroup pattern: one tab stop, arrow keys move the selection.', 'Radiogroup kalıbı: tek sekme durağı, ok tuşları seçimi taşır.'),
           t('Icon-only options take an `aria-label` each.', 'Yalnız ikonlu seçenekler kendi `aria-label`\'ını alır.'),
           t('With reduced motion the pill simply jumps.', 'Hareketi azalt açıksa hap doğrudan yer değiştirir.'),
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'tab-bar',
+    group: 'components',
+    title: t('Tab Bar', 'Tab Bar'),
+    name: 'GlassTabBar',
+    description: t('A floating bar of glass for the main sections of an app.', 'Bir uygulamanın ana bölümleri için yüzen bir cam çubuk.'),
+    verb: t('Navigate', 'Gezin'),
+    signature: t('Drag the selection past either end and the bar stretches after you, then springs back.', 'Seçimi iki uçtan birinin ötesine sürükle: çubuk peşinden esner, sonra geri yaylanır.'),
+    hero: 'glass-tab-bar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('The main sections of an app, always in reach: Home, Library, Saved, Profile.', 'Bir uygulamanın hep el altında duran ana bölümleri: Ana Sayfa, Kitaplık, Kaydedilenler, Profil.'),
+          t('Two to five sections, each with an icon and one short word.', 'İki ile beş arası bölüm, her biri bir ikon ve tek kısa sözcükle.'),
+        ],
+        avoid: [
+          t('Switching a view or a range inside one section: use `GlassTabs`.', 'Tek bir bölümün içinde görünüm ya da aralık değiştirmek: `GlassTabs` kullan.'),
+          t('Actions such as New or Share: use `GlassButtonGroup`.', 'Yeni ya da Paylaş gibi eylemler: `GlassButtonGroup` kullan.'),
+        ],
+      },
+      { type: 'install', item: 'tab-bar' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (one tab stop, arrow keys, each tab tied to its panel) comes from UI SDK\'s Tabs, so Tab Bar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tek sekme durağı, ok tuşları, her sekmenin kendi paneline bağlı olması) UI SDK\'nın Tabs\'ından gelir; bu yüzden Tab Bar `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassTabBar, GlassTabBarPanel } from '@/components/liquid-glass/glass-tab-bar'
+
+const [tab, setTab] = useState('home')
+
+<GlassTabBar
+  aria-label="Sections"
+  value={tab}
+  onValueChange={setTab}
+  items={[
+    { value: 'home', label: 'Home', icon: <HomeIcon /> },
+    { value: 'saved', label: 'Saved', icon: <HeartIcon /> },
+  ]}
+  className="fixed bottom-6 left-1/2 -translate-x-1/2"
+>
+  <GlassTabBarPanel value="home">…</GlassTabBarPanel>
+  <GlassTabBarPanel value="saved">…</GlassTabBarPanel>
+</GlassTabBar>`,
+      },
+      h('Motion', 'Hareket'),
+      {
+        type: 'p',
+        text: t(
+          'Press a tab and the selection comes to it and lifts into a lens that magnifies the icon and its word in the selected colour. Drag, and the lens follows, longer and thinner while it speeds up; let go, and it lands on the tab under the pointer. The bar swells a little under the press. Dragged past an end it stretches after the pointer, ever more slowly, and springs back when you let go. The arrow keys slide the selection without lifting it.',
+          'Bir sekmeye bas: seçim ona gelir ve ikonu ile sözcüğünü seçili renkte büyüten bir merceğe dönüşerek kalkar. Sürükleyince mercek peşinden gelir, hızlanırken uzayıp incelir; bırakınca işaretçinin altındaki sekmeye oturur. Çubuk basışın altında hafifçe şişer. Bir ucun ötesine sürüklenince işaretçinin peşinden gitgide yavaşlayarak esner, bırakınca geri yaylanır. Ok tuşları seçimi kaldırmadan kaydırır.',
+        ),
+      },
+      {
+        type: 'p',
+        text: t(
+          'The motion, its numbers and the way the lens bends the bar are those of the tab bar in moerat\'s Liquid Glass (`unzoid/liquid-glass` on GitHub, MIT), taken from its source. The glass, its light, rim and shadow, is this kit\'s own.',
+          'Hareket, sayıları ve merceğin çubuğu kırma biçimi moerat\'ın Liquid Glass\'ındaki tab bar\'a ait (GitHub\'da `unzoid/liquid-glass`, MIT); kaynağından alındı. Cam ise ışığı, kenarı ve gölgesiyle bu kitin kendisinin.',
+        ),
+      },
+      h('Placing it', 'Yerleştirmek'),
+      {
+        type: 'p',
+        text: t(
+          'The panels come before the bar in the page, and `className` places the bar: pinned to the bottom of the window, or `absolute` in a frame of your own. Each tab asks for 86 px and they share less evenly, so five fill a phone. Leave the last row of a panel room to scroll clear of the bar.',
+          'Paneller sayfada çubuktan önce gelir, çubuğu `className` yerleştirir: pencerenin altına sabit ya da kendi çerçevenin içinde `absolute`. Her sekme 86 px ister, yer azsa eşit paylaşırlar; beş sekme bir telefonu doldurur. Bir panelin son satırına, çubuğun üstüne çıkana dek kayacak yer bırak.',
+        ),
+      },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'items', type: '{ value, label, icon, disabled? }[]', description: t('The sections, in order. Icons are drawn at 28 px.', 'Bölümler, sırasıyla. İkonlar 28 px çizilir.') },
+          { name: 'value', type: 'string', description: t('Selected section (controlled).', 'Seçili bölüm (kontrollü).') },
+          { name: 'defaultValue', type: 'string', default: 'items[0].value', description: t('Where to start when the bar keeps its own value.', 'Değeri çubuk kendi tutuyorsa nereden başlayacağı.') },
+          { name: 'onValueChange', type: '(value) => void', description: t('Called with the new value, when the press is let go.', 'Basış bırakılınca yeni değerle çağrılır.') },
+          { name: 'aria-label', type: 'string', description: t('Required: names the bar for screen readers.', 'Zorunlu: çubuğu ekran okuyuculara adlandırır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint`, `blur` ya da `optics` verirsen `liquid`.') },
+          { name: 'tint', type: 'number', default: '0.6', description: t('How much of the glass\'s own colour covers what is behind the bar (0–1). With neither this nor `blur`, a bar over text covers 0.85 and blurs by 3 px, as Card does.', 'Camın kendi renginin çubuğun arkasını ne kadar örttüğü (0–1). Ne bu ne `blur` verilirse, yazının üstündeki çubuk Card gibi 0.85 örter ve 3 px bulanıklaştırır.') },
+          { name: 'blur', type: 'number', default: '0', description: t('How much the bar frosts what is behind it, in px.', 'Çubuğun arkasını ne kadar buzladığı, px.') },
+          { name: 'live', type: 'boolean', default: 'false', description: t('Read the page on every frame, for something that moves behind the bar by itself.', 'Çubuğun arkasında kendi kendine hareket eden bir şey varsa sayfayı her karede okur.') },
+          { name: 'optics', type: 'GlassOptics', description: t('Fine-tuning of the bar\'s glass.', 'Çubuğun camı için ince ayar.') },
+          { name: 'className / style', type: 'string / CSSProperties', description: t('Places and sizes the bar. `--tab-bar-accent` is the selected tab\'s colour (default: a deep blue, light on a dark page, that reads on the glass).', 'Çubuğu yerleştirir ve boyutlandırır. `--tab-bar-accent` seçili sekmenin rengidir (varsayılan: camın üstünde okunan koyu bir mavi, koyu sayfada açık mavi).') },
+          { name: 'GlassTabBarPanel value', type: 'string', description: t('The section this content belongs to.', 'Bu içeriğin ait olduğu bölüm.') },
+          { name: 'GlassTabBarPanel keepMounted', type: 'boolean', default: 'true', description: t('Keeps the section\'s state while another is shown.', 'Başka bir bölüm gösterilirken bölümün durumunu korur.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('Tabs pattern: one tab stop, the arrow keys, Home and End move the selection, and each tab names its panel.', 'Tabs kalıbı: tek sekme durağı; ok tuşları, Home ve End seçimi taşır; her sekme panelini adlandırır.'),
+          t('Every tab has a visible word; its icon is hidden from screen readers.', 'Her sekmenin görünen bir sözcüğü var; ikonu ekran okuyuculardan gizlidir.'),
+          t('With reduced motion, or without WebGL2, the selection simply jumps.', 'Hareketi azalt açıksa ya da WebGL2 yoksa seçim doğrudan yer değiştirir.'),
         ],
       },
     ],
@@ -1157,7 +1296,7 @@ const [view, setView] = useState('week')
       {
         type: 'list',
         items: [
-          t('**Idle.** The thumb rests at the start as frosted white glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).', '**Boşta.** Topuz başta buzlu beyaz cam olarak durur; yönerge rayın içinde soluk yazar ve üzerinden sürekli bir ışık bandı geçer (`shimmer`).'),
+          t('**Idle.** The thumb rests at the start as clear glass; the instruction is written in the track, dim, and a band of light keeps crossing it (`shimmer`).', '**Boşta.** Topuz başta berrak cam olarak durur; yönerge rayın içinde soluk yazar ve üzerinden sürekli bir ışık bandı geçer (`shimmer`).'),
           t('**Drag.** The thumb turns to clear glass and bends the fill and the label it passes; its chevron stays in place, in the fill\'s text colour. It stays round while held, and speed stretches it along its travel. The fill trails a moment behind, joined to the thumb by a bridge that thins as they pull apart, and the track and the fill swell around the thumb like a membrane. Pushed against the start the wall gives a little, and the thumb stays round there.', '**Sürükle.** Topuz berrak cama dönüşür, geçtiği dolguyu ve etiketi büker; oku yerinde kalır ve dolgunun yazı rengini alır. Tutulurken yuvarlak kalır, hız onu gittiği yönde uzatır. Dolgu bir an geriden gelir; topuza, aralarındaki mesafe açıldıkça incelen bir köprüyle bağlıdır. Ray ve dolgu da topuzun çevresinde bir zar gibi şişer. Başa doğru itilince duvar biraz esner; topuz orada da yuvarlak kalır.'),
           t('**Let go early.** Below `threshold` the thumb springs back; the fill\'s tail follows and is absorbed after it.', '**Erken bırak.** `threshold` altında topuz geri yaylanır; dolgunun kuyruğu arkasından gelir ve emilir.'),
           t('**The end.** A thumb carried to the end confirms there, without waiting for the finger to lift.', '**Son.** Sona kadar götürülen topuz orada onaylanır; parmağın kalkmasını beklemez.'),
@@ -1178,8 +1317,8 @@ const [view, setView] = useState('week')
       {
         type: 'p',
         text: t(
-          'Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is the label written on it, and the thumb\'s icon while the glass is clear. At rest the thumb is always frosted white glass with a dark icon (a flat white disc without WebGL2). The control fills its container, so set the width on a parent or with `className`.',
-          'Dolguyu `fillClassName` ile renklendir: `bg-*` dolgunun rengi, `text-*` ise üstüne yazılan etiketin ve cam berrakken topuzdaki ikonun rengidir. Topuz dururken her zaman koyu ikonlu buzlu beyaz camdır (WebGL2 yoksa düz beyaz bir disk). Bileşen kabını doldurur; genişliği bir üst öğede ya da `className` ile ver.',
+          'Colour the fill with `fillClassName`: its `bg-*` is the fill, its `text-*` is the label written on it, and the thumb\'s icon while the glass is clear. At rest the thumb is clear glass, its icon dark on a light page and white on a dark one; while the action runs it is white (a flat white disc without WebGL2). The control fills its container, so set the width on a parent or with `className`.',
+          'Dolguyu `fillClassName` ile renklendir: `bg-*` dolgunun rengi, `text-*` ise üstüne yazılan etiketin ve cam berrakken topuzdaki ikonun rengidir. Topuz dururken berrak camdır, ikonu açık sayfada koyu, koyu sayfada beyazdır; eylem çalışırken beyaz cam olur (WebGL2 yoksa düz beyaz bir disk). Bileşen kabını doldurur; genişliği bir üst öğede ya da `className` ile ver.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -1224,13 +1363,15 @@ const [view, setView] = useState('week')
     title: t('Card', 'Card'),
     name: 'GlassCard',
     description: t(
-      'A card made of frosted glass. Your content sits on it; its face blurs and tints whatever lies behind so the text stays readable, and its rim pulls it towards the centre.',
-      'Buzlu camdan bir kart. İçeriğin üstünde durur; yüzü arkasında kalanı bulanıklaştırıp tonlar, yazı okunur kalır; kenarı da onu merkeze doğru çeker.',
+      'A card made of glass, frosted or clear. Your content sits on it, and the glass answers what lies behind so the text stays readable.',
+      'Buzlu ya da berrak camdan bir kart. İçeriğin üstünde durur; cam arkasındakine göre kendini ayarlar, yazı okunur kalır.',
     ),
     verb: t('Hold', 'Tut'),
     signature: t('Holds your content; its rim bends what slides behind.', 'İçeriğini tutar; kenarı arkasından kayanı büker.'),
     hero: 'glass-card-basic',
     blocks: [
+      h('Playground', 'Dene'),
+      { type: 'playground' },
       {
         type: 'when',
         use: [
@@ -1258,8 +1399,11 @@ const [view, setView] = useState('week')
 // Something moves behind it: repaint what it bends every frame.
 <GlassCard live className="size-44 p-4">…</GlassCard>
 
-// Clearer glass: no frost, less tint.
-<GlassCard blur={0} tint={0.3} className="w-64 p-5">…</GlassCard>`,
+// Clear glass: sharp, bent at the rim.
+<GlassCard surface="clear" className="w-64 p-5">…</GlassCard>
+
+// Frostier, and coloured. The colour's opacity is its strength.
+<GlassCard tintAmount="tinted" tintColor="#0088ff40" className="w-64 p-5">…</GlassCard>`,
       },
       h('Examples', 'Örnekler'),
       { type: 'demo', id: 'glass-card-widgets', title: t('Widgets over a wallpaper', 'Bir duvar kâğıdının üstünde widget\'lar') },
@@ -1273,8 +1417,8 @@ const [view, setView] = useState('week')
       {
         type: 'p',
         text: t(
-          'The rim pulls what is behind towards the card\'s centre, by 6.5% of the viewport, fading fast, close to the edge, so type and colour stretch along it. The face then frosts the bent picture with a 3 px blur (`blur`), makes its colours 1.5 times as vivid and covers it with a tint (`tint`): 85% white on a light page, 62% of a dark grey on a dark one. Light glass draws no line at its edge; dark glass carries a white hairline along its rim. There is no colour split or light, only a soft drop shadow. Unlike a button, the card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. Text on clear glass follows the tone the glass ends up (`data-glass-tone`), so it reads on light and dark backdrops. For a coloured card, use `material="tinted"` with a `bg-*` class.',
-          'Kenar, arkada kalanı kartın merkezine doğru çeker (görüntü alanının %6.5\'i kadar) ve bu çekiş kenarın hemen yanında, hızla söner; yazı ve renk kenar boyunca uzar. Ardından yüz, bükülmüş görüntüyü 3 px bulanıklıkla buzlar (`blur`), renklerini 1.5 kat canlandırır ve bir tonla örter (`tint`): açık sayfada %85 beyaz, koyu sayfada %62 koyu gri. Açık camın kenarında çizgi yoktur; koyu cam kenarı boyunca kıl inceliğinde beyaz bir çizgi taşır. Renk ayrışması ya da ışık yok, yalnız yumuşak bir gölge var. Butondan farklı olarak kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Berrak camdaki yazı, camın vardığı tonu izler (`data-glass-tone`); açık ve koyu zeminde okunur. Renkli bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
+          'By default the card is `frosted`: what lies behind it is blurred and drawn towards white, or towards black on a dark page. `tintAmount` gives more or less of that. `surface="clear"` has no frost at all: the page shows sharp, bends at the rim and parts into its colours there. Both answer what is behind them. Over text, frosted glass evens out and casts a deeper shadow; clear glass darkens and blurs a little over bright or busy content, and the card\'s text turns light or dark to match (`data-glass-tone`). `adaptive={false}` turns that off. `tintColor` colours either glass, as strongly as the colour is opaque. The two materials, their numbers and the way they adapt are ported from the open-source `unzoid/liquid-glass` (MIT). `surface="liquid"` is the kit\'s own card, with `tint`, `blur` and `optics` to tune it. The card stays still under the pointer: it holds content, it does not swell. Size and padding come from your classes, and the glass takes the card\'s corners: `rounded-[28px]` by default, any `rounded-*` class to change them. For an opaque card, use `material="tinted"` with a `bg-*` class.',
+          'Kart varsayılan olarak `frosted`: arkasındaki bulanıklaşır ve beyaza, koyu sayfada siyaha doğru çekilir. `tintAmount` bunu artırır ya da azaltır. `surface="clear"` hiç buz taşımaz: sayfa keskin görünür, kenarda bükülür ve orada renklerine ayrılır. İkisi de arkasındakine göre kendini ayarlar. Buzlu cam yazının üstünde düzleşir ve gölgesi derinleşir; berrak cam parlak ya da kalabalık içeriğin üstünde biraz koyulaşıp bulanıklaşır, kartın yazısı da buna uyup açık ya da koyu olur (`data-glass-tone`). `adaptive={false}` bunu kapatır. `tintColor` iki camı da renklendirir; renk ne kadar opaksa o kadar güçlü. İki malzeme, sayıları ve uyum biçimleri açık kaynak `unzoid/liquid-glass` projesinden (MIT) taşındı. `surface="liquid"` kitin kendi kartıdır; `tint`, `blur` ve `optics` ile ayarlanır. Kart imlecin altında sabit kalır: içerik tutar, şişmez. Boyut ve iç boşluk senin sınıflarından gelir; cam kartın köşelerini alır: varsayılan `rounded-[28px]`, değiştirmek için herhangi bir `rounded-*` sınıfı. Opak bir kart için `material="tinted"` ile bir `bg-*` sınıfı kullan.',
         ),
       },
       h('API reference', 'API referansı'),
@@ -1283,8 +1427,12 @@ const [view, setView] = useState('week')
         rows: [
           { name: 'children', type: 'ReactNode', description: t('The card\'s content.', 'Kartın içeriği.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends what is behind; tinted uses the background colour.', 'Clear arkasında kalanı büker; tinted arka plan rengini kullanır.') },
-          { name: 'tint', type: 'number', default: '0.85 / 0.62', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.85), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
-          { name: 'blur', type: 'number', default: '3', description: t('Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız clear: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
+          { name: 'surface', type: "'frosted' | 'clear' | 'liquid' | 'hybrid'", default: "'frosted'", description: t('Which glass: milky `frosted`; `clear`, sharp and bent at the rim; the kit\'s own `liquid`; or `hybrid`, frosted with a clear rim. Without it, the nearest `GlassSurfaceProvider` decides, else `frosted`, or `liquid` where you give `tint`, `blur` or `optics`.', 'Hangi cam: sütlü `frosted`; keskin ve kenarında bükülen `clear`; kitin kendi camı `liquid`; ya da berrak kenarlı buzlu `hybrid`. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `frosted`; `tint`, `blur` ya da `optics` verirsen `liquid`.') },
+          { name: 'tintAmount', type: "'clear' | 'default' | 'tinted' | number", default: "'default'", description: t('`frosted` only: how much of the material there is, from 0 (`clear`) to 1 (`tinted`).', 'Yalnız `frosted`: malzemenin ne kadar yoğun olduğu, 0 (`clear`) ile 1 (`tinted`) arası.') },
+          { name: 'tintColor', type: 'string', description: t('`frosted` and `clear`: colours the glass. Any CSS colour; its opacity is the strength (`#0088ff40` a little, `#0088ffb3` a lot).', '`frosted` ve `clear`: camı renklendirir. Herhangi bir CSS rengi; opaklığı gücüdür (`#0088ff40` az, `#0088ffb3` çok).') },
+          { name: 'adaptive', type: 'boolean', default: 'true', description: t('`frosted` and `clear`: the glass answers what is behind it, so your text stays readable.', '`frosted` ve `clear`: cam arkasındakine göre kendini ayarlar, yazın okunur kalır.') },
+          { name: 'tint', type: 'number', default: '0.85 / 0.62', description: t('`liquid` only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız `liquid`: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.85), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
+          { name: 'blur', type: 'number', default: '3', description: t('`liquid` only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız `liquid`: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
           { name: 'live', type: 'boolean', default: 'false', description: t('Repaint the backdrop every frame, for content that moves behind the card.', 'Kartın arkasında hareket eden içerik için arkayı her karede yeniden boya.') },
           { name: 'className', type: 'string', description: t('Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).', 'Boyut, iç boşluk, köşeler (`rounded-*`) ve renkli camda renk (`bg-*`).') },
           { name: '…rest', type: 'div attributes', description: t('Passed to the `<div>` (`role`, `aria-label`, `onClick`…).', '`<div>`\'e aktarılır (`role`, `aria-label`, `onClick`…).') },
@@ -1604,8 +1752,8 @@ const [speed, setSpeed] = useState<string | null>(null)
       {
         type: 'p',
         text: t(
-          'Opening, the list swells out of the whole button, the neck between them stretches and snaps, both halves take the jolt and the options arrive one after another. Closing is the opening played backwards, frame for frame; reopen it on the way and it carries on from there. The button wears Button\'s glass, with its light and shadow. Once the neck lets go, the list settles into Card\'s frost with no light of its own: a thin line draws its edge and a soft shadow lifts it off the page. The glass is clear, so it needs something behind it to bend.',
-          'Açılırken liste butonun tamamından şişer, aralarındaki boyun esneyip kopar, iki parça da sarsılır ve seçenekler birer birer gelir. Kapanış, açılışın kare kare tersidir; yoldayken yeniden açarsan kaldığı yerden devam eder. Buton, ışığı ve gölgesiyle Button\'ın camını taşır. Boyun koptuğunda liste kendi ışığı olmayan, Card\'ın buzlu camına geçer: kenarını ince bir çizgi çizer, yumuşak bir gölge onu sayfadan ayırır. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
+          'Opening, the list swells out of the whole button, the neck between them stretches and snaps, both halves take the jolt and the options arrive one after another. Closing is the opening played backwards, frame for frame; reopen it on the way and it carries on from there. The button wears Button\'s glass, with its light and shadow. Once the neck lets go, the list settles into a frosted glass of its own in Card\'s frame: light along its rim, a thin dark line outside it, and a soft shadow that lifts it off the page. The glass is clear, so it needs something behind it to bend.',
+          'Açılırken liste butonun tamamından şişer, aralarındaki boyun esneyip kopar, iki parça da sarsılır ve seçenekler birer birer gelir. Kapanış, açılışın kare kare tersidir; yoldayken yeniden açarsan kaldığı yerden devam eder. Buton, ışığı ve gölgesiyle Button\'ın camını taşır. Boyun koptuğunda liste, Card\'ın çerçevesini taşıyan kendi buzlu camına oturur: kenarında ışık, dışında ince koyu bir çizgi vardır, yumuşak bir gölge onu sayfadan ayırır. Cam berraktır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
         ),
       },
       h('Your own popup', 'Kendi açılır yüzeyin'),
@@ -1650,6 +1798,7 @@ const popup = useGlassPopup()
         type: 'props',
         rows: [
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassSelect`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassSelect` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('On `GlassSelect`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.', '`GlassSelect` üzerinde: hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted` (denetimin camı; açılan yüzey hep buzlu). Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`.') },
           { name: 'label', type: 'ReactNode', description: t('The field\'s label, tied to the button.', 'Alanın butona bağlı etiketi.') },
           { name: 'options', type: '{ value: string; label: ReactNode; disabled?: boolean }[]', description: t('The choices, in order.', 'Seçenekler, sırasıyla.') },
           { name: 'value', type: 'string | null', description: t('The selected value (controlled). `null` = nothing selected.', 'Seçili değer (kontrollü). `null` = seçim yok.') },
@@ -1729,8 +1878,8 @@ const popup = useGlassPopup()
       {
         type: 'p',
         text: t(
-          'The group is the glass, and the glass is Button\'s, with its light and shadow. It is tinted white, on light and dark pages alike, unless you colour it. Its items are plain buttons lying in it, with no glass of their own. Do not put a Button inside: a lens within a lens bends nothing. The items get no background of their own under the pointer: the glass answers for the whole group.',
-          'Cam, grubun kendisidir ve ışığı ve gölgesiyle Button\'ın camıdır. Sen boyamadıkça açık ve koyu sayfada beyaz renkli camdır. Öğeleri onun içinde duran, kendi camı olmayan sade butonlardır. İçine Button koyma: mercek içindeki mercek hiçbir şeyi bükmez. Öğeler imleç altında kendi arka planlarını almaz: grubun tamamı adına cam karşılık verir.',
+          'The group is the glass, and the glass is Button\'s, with its light and shadow. It is clear glass, which bends the page behind it, unless you colour it. Its items are plain buttons lying in it, with no glass of their own. Do not put a Button inside: a lens within a lens bends nothing. The items get no background of their own under the pointer: the glass answers for the whole group.',
+          'Cam, grubun kendisidir ve ışığı ve gölgesiyle Button\'ın camıdır. Sen boyamadıkça arkasındaki sayfayı büken berrak camdır (`clear`). Öğeleri onun içinde duran, kendi camı olmayan sade butonlardır. İçine Button koyma: mercek içindeki mercek hiçbir şeyi bükmez. Öğeler imleç altında kendi arka planlarını almaz: grubun tamamı adına cam karşılık verir.',
         ),
       },
       h('Together and apart', 'Birlikte ve ayrı'),
@@ -1784,12 +1933,12 @@ const popup = useGlassPopup()
         ),
       },
       h('Examples', 'Örnekler'),
-      { type: 'demo', id: 'glass-button-group-split', title: t('Tinted, split, text and sizes', 'Renkli cam, bölünmüş buton, metin ve boyutlar') },
+      { type: 'demo', id: 'glass-button-group-split', title: t('Split, text and sizes', 'Bölünmüş buton, metin ve boyutlar') },
       {
         type: 'p',
         text: t(
-          'Colour the glass with a normal class on the group, such as `bg-blue-600 text-white`; `material="clear"` makes it clear glass that bends the page. A separator between a main action and a small second item makes a split button. `GlassButtonGroupText` is text that is not a button: a unit, a branch name, a count.',
-          'Camı gruba verdiğin `bg-blue-600 text-white` gibi sıradan bir sınıfla boya; `material="clear"` onu sayfayı büken berrak cam yapar. Ana eylem ile küçük ikinci öğe arasındaki ayraç bölünmüş bir buton yapar. `GlassButtonGroupText` buton olmayan metindir: bir birim, bir dal adı, bir sayı.',
+          'Colour the glass with a normal class on the group, such as `bg-blue-600 text-white`; without one it is clear glass that bends the page, and `material="tinted"` makes it white. A separator between a main action and a small second item makes a split button. `GlassButtonGroupText` is text that is not a button: a unit, a branch name, a count.',
+          'Camı gruba verdiğin `bg-blue-600 text-white` gibi sıradan bir sınıfla boya; vermezsen sayfayı büken berrak camdır, `material="tinted"` onu beyaz yapar. Ana eylem ile küçük ikinci öğe arasındaki ayraç bölünmüş bir buton yapar. `GlassButtonGroupText` buton olmayan metindir: bir birim, bir dal adı, bir sayı.',
         ),
       },
       { type: 'demo', id: 'glass-button-group-vertical', title: t('Vertical', 'Dikey') },
@@ -1808,7 +1957,8 @@ const popup = useGlassPopup()
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassButtonGroup`: `quick`: the label changes in 250 ms instead of about 400 (Emil Kowalski\'s timings). Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassButtonGroup` üzerinde: `quick`: etiket yaklaşık 400 ms yerine 250 ms\'de değişir (Emil Kowalski\'nin süreleri). Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
           { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", description: t('Side by side or stacked.', 'Yan yana ya da üst üste.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height of a horizontal group: 32, 40 or 48 px. The items follow.', 'Yatay grubun yüksekliği: 32, 40 ya da 48 px. Öğeler buna uyar.') },
-          { name: 'material', type: "'tinted' | 'clear'", default: "'tinted'", description: t('Tinted is white, or the colour of your own `bg-*` class; clear bends the page.', 'Tinted beyazdır ya da kendi `bg-*` sınıfının rengini alır; clear sayfayı büker.') },
+          { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear bends the page. A `bg-*` class of your own makes it `tinted`, in that colour; `tinted` without one is white.', 'Clear sayfayı büker. Kendi `bg-*` sınıfını verirsen `tinted` olur ve o rengi alır; sınıf vermeden `tinted` beyazdır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give a `tint`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; yalnız clear cam. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint` verirsen `liquid`.') },
           { name: 'tint', type: 'number', default: '0.6', description: t('Clear glass only: how much tint covers the backdrop (0–1).', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1).') },
           { name: 'disabled', type: 'boolean', default: 'false', description: t('Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop.', 'Bütün öğeleri kullanılamaz yapar. Ok tuşlarıyla erişilebilir kalırlar; grup Tab durağını korur.') },
           { name: 'loop', type: 'boolean', default: 'true', description: t('Whether the arrow keys wrap from the last item to the first. Set it on the outermost group.', 'Ok tuşlarının son öğeden ilkine dönüp dönmediği. En dıştaki gruba verilir.') },
@@ -1934,6 +2084,7 @@ const popup = useGlassPopup()
         type: 'props',
         rows: [
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassDropdownMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassDropdownMenu` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('On `GlassDropdownMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.', '`GlassDropdownMenu` üzerinde: hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted` (denetimin camı; açılan yüzey hep buzlu). Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassDropdownMenu`: control the menu yourself, or let it keep its own state.', '`GlassDropdownMenu` üzerinde: menüyü kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'over', type: "'center' | 'edge'", description: t('On `GlassDropdownMenu`: the button unfolds into the menu. `center`: the menu settles around it. `edge`: it grows from the button\'s own edge, away from it. Left out, the list swells out of the control on a neck.', '`GlassDropdownMenu` üzerinde: buton menüye dönüşür. `center`: menü çevresine oturur. `edge`: butonun kendi kenarından, ondan uzağa doğru büyür. Verilmezse liste kontrolden bir boyunla şişerek çıkar.') },
           { name: 'from', type: "'top' | 'bottom'", default: "'top'", description: t('On `GlassDropdownMenu`, with `over`: which way the menu comes into place. `top`: the button is thrown down and the menu comes down from above. `bottom`: the other way up.', '`GlassDropdownMenu` üzerinde, `over` ile: menünün yerine hangi yönden geldiği. `top`: buton aşağı savrulur, menü yukarıdan iner. `bottom`: tam tersi.') },
@@ -2060,6 +2211,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         type: 'props',
         rows: [
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassPopover`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassPopover` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('On `GlassPopover`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.', '`GlassPopover` üzerinde: hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted` (denetimin camı; açılan yüzey hep buzlu). Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassPopover`: control the popover yourself, or let it keep its own state.', '`GlassPopover` üzerinde: popover\'ı kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'modal', type: "boolean | 'trap-focus'", default: 'false', description: t('`false` leaves the page usable, and focus leaving the popover closes it; `true` makes the page inert.', '`false` sayfayı kullanılabilir bırakır, odak popover\'dan çıkınca kapanır; `true` sayfayı etkisiz kılar.') },
           { name: 'GlassPopoverTrigger className', type: 'string', description: t('Classes for the button: 3rem tall with Button\'s glass by default. Any height works: the popover follows it.', 'Buton için sınıflar: varsayılan olarak 3rem yüksekliğinde ve Button\'ın camını taşır. Her yükseklik olur: popover onu izler.') },
@@ -2144,8 +2296,8 @@ const popup = useGlassPopup({ opening: 'morph' })
       {
         type: 'p',
         text: t(
-          'The button\'s glass is the menu. Pressed, its outline is thrown towards the menu as a pill and swells into it: the edge that faces the menu runs ahead on a spring of its own and the size follows on another, so the edge by the button is carried along behind the body, the glass lands a little past the menu and comes back to it, and only then takes the menu\'s own corners. The button\'s label goes at once, and the items come into focus under the glass a little larger than they are and settle to their size. The opening is the context menu of iOS 26, measured frame by frame on a recording and played over this menu\'s own time (`MENU` in `engine.ts`). While the menu is out the button is not there: it has become the menu. Closing, the glass shrinks back into the button, box to box, and a close turned round half way carries on from where it is, at the speed it has. The trigger wears Button\'s clear glass, so it needs something behind it to bend.',
-          'Butonun camı menünün kendisidir. Basılınca dış hattı bir hap olarak menüye doğru fırlar ve şişerek ona dönüşür: menüye bakan kenar kendi yayıyla önden gider, boyut başka bir yayla onu izler; böylece butondaki kenar gövdenin peşinden sürüklenir, cam menüyü biraz aşıp geri gelir ve ancak o zaman menünün kendi köşelerini alır. Butonun etiketi hemen gider; öğeler camın altında, olduklarından biraz büyük netleşir ve kendi boyutlarına oturur. Açılış iOS 26\'nın bağlam menüsüdür: bir kayıtta kare kare ölçüldü ve bu menünün kendi süresine yayıldı (`engine.ts` içindeki `MENU`). Menü açıkken buton orada değildir: menüye dönüşmüştür. Kapanırken cam kutudan kutuya butona geri küçülür; yarı yolda geri çevrilen bir kapanış, bulunduğu yerden ve o anki hızıyla devam eder. Tetikleyici Button\'ın berrak camını taşır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
+          'The button\'s glass is the menu. Pressed, its outline is thrown towards the menu as a pill and swells into it: the edge that faces the menu runs ahead on a spring of its own and the size follows on another, so the edge by the button is carried along behind the body, the glass lands a little past the menu and comes back to it, and only then takes the menu\'s own corners. The button\'s label goes at once, and the items come into focus under the glass a little larger than they are and settle to their size. The opening was measured frame by frame on a recording of a native context menu and is played over this menu\'s own time (`MENU` in `engine.ts`). While the menu is out the button is not there: it has become the menu. Closing, the glass shrinks back into the button, box to box, and a close turned round half way carries on from where it is, at the speed it has. The trigger wears Button\'s clear glass, so it needs something behind it to bend.',
+          'Butonun camı menünün kendisidir. Basılınca dış hattı bir hap olarak menüye doğru fırlar ve şişerek ona dönüşür: menüye bakan kenar kendi yayıyla önden gider, boyut başka bir yayla onu izler; böylece butondaki kenar gövdenin peşinden sürüklenir, cam menüyü biraz aşıp geri gelir ve ancak o zaman menünün kendi köşelerini alır. Butonun etiketi hemen gider; öğeler camın altında, olduklarından biraz büyük netleşir ve kendi boyutlarına oturur. Açılış, yerel bir bağlam menüsünün kaydında kare kare ölçüldü ve bu menünün kendi süresine yayıldı (`engine.ts` içindeki `MENU`). Menü açıkken buton orada değildir: menüye dönüşmüştür. Kapanırken cam kutudan kutuya butona geri küçülür; yarı yolda geri çevrilen bir kapanış, bulunduğu yerden ve o anki hızıyla devam eder. Tetikleyici Button\'ın berrak camını taşır, bu yüzden bükecek bir arka plana ihtiyaç duyar.',
         ),
       },
       h('On any side', 'Her yana'),
@@ -2226,6 +2378,7 @@ const popup = useGlassPopup({ opening: 'morph' })
         type: 'props',
         rows: [
           { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: t('On `GlassMenu`: `quick`: it opens in 250 ms and closes in 200 (Emil Kowalski\'s timings), the same motion played faster. Left out: the page\'s tempo (`setGlassTempo`), else `default`, the speed it was made with.', '`GlassMenu` üzerinde: `quick`: 250 ms\'de açılır, 200 ms\'de kapanır (Emil Kowalski\'nin süreleri); aynı hareket, daha hızlı oynar. Verilmezse sayfanın hızı (`setGlassTempo`), o da yoksa `default`, yapıldığı hız.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('On `GlassMenu`: which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted` for the control; what opens is always frosted. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`.', '`GlassMenu` üzerinde: hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted` (denetimin camı; açılan yüzey hep buzlu). Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`.') },
           { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open: boolean) => void', description: t('On `GlassMenu`: control the menu yourself, or let it keep its own state.', '`GlassMenu` üzerinde: menüyü kendin yönet ya da kendi durumunu tutsun.') },
           { name: 'GlassMenuTrigger className', type: 'string', description: t('The button is a pill 48px tall. `w-12 px-0` makes it round for a single icon (give it an `aria-label`).', 'Buton 48px yüksekliğinde bir haptır. `w-12 px-0` onu tek bir ikon için yuvarlak yapar (`aria-label` ver).') },
           { name: 'GlassMenuTrigger asChild', type: 'boolean', default: 'false', description: t('Put the trigger on its single child (a `GlassButtonGroupItem`) instead of a glass button of its own: the group\'s glass grows into the menu.', 'Tetikleyiciyi kendi cam butonu yerine tek çocuğuna (bir `GlassButtonGroupItem`) koyar: menüye doğru büyüyen, grubun camı olur.') },
@@ -2374,6 +2527,7 @@ const popup = useGlassPopup({ opening: 'morph' })
           { name: 'empty', type: 'ReactNode', default: "'No results'", description: t('Shown when nothing matches. Write it in the page\'s language.', 'Hiçbir şey eşleşmediğinde görünür. Sayfanın dilinde yaz.') },
           { name: 'limit', type: 'number', default: '50', description: t('The most results listed at once.', 'Aynı anda listelenen en fazla sonuç.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; yalnız clear cam. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint`, `blur` ya da `optics` verirsen `liquid`.') },
           { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
           { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
           { name: 'className', type: 'string', description: t('Sizes the field; it is 20rem wide by default and always 48px tall at rest.', 'Alanı boyutlandırır; varsayılan genişlik 20rem, durduğu hâlde yükseklik hep 48px.') },
@@ -2471,6 +2625,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
           { name: 'value / defaultValue / onValueChange', type: 'UI SDK Input', description: t('As on UI SDK\'s Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was.', 'UI SDK\'nın Input\'undaki gibi: kontrollü alan için değer ya da başladığı değer; ve değişiklik, nedeniyle birlikte (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` yazıyı olduğu gibi bırakır.') },
           { name: 'controller', type: 'InputController', description: t('From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere.', '`@ui-sdk/react/input` içindeki `createInputController()` ile: alanı her yerden okur, yazar, temizler ve odaklar.') },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class.', 'Berrak cam arkasındakini buzlar ve büker; renkli cam kendi `bg-*` sınıfının rengini alır.') },
+          { name: 'surface', type: "'hybrid' | 'liquid' | 'frosted'", default: "'hybrid'", description: t('Which glass: `hybrid`, frosted with a clear rim, the clear `liquid` or the milky `frosted`; clear glass only. Without it, the nearest `GlassSurfaceProvider` decides, else `hybrid`, or `liquid` where you give `tint`, `blur` or `optics`.', 'Hangi cam: berrak kenarlı buzlu `hybrid`, berrak `liquid` ya da sütlü `frosted`; yalnız clear cam. Verilmezse en yakın `GlassSurfaceProvider`, o da yoksa `hybrid`; `tint`, `blur` ya da `optics` verirsen `liquid`.') },
           { name: 'tint', type: 'number', default: '0.74', description: t('Clear glass: how much tint covers the backdrop (0–1).', 'Berrak cam: arka planı ne kadar ton örter (0–1).') },
           { name: 'blur', type: 'number', default: '3.5', description: t('Clear glass: how much the backdrop is frosted, in px.', 'Berrak cam: arka planın ne kadar buzlandığı, px.') },
           { name: 'className', type: 'string', description: t('On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`.', 'Camın üzerinde: genişliği (varsayılan 18rem) ve renkli cam için `bg-*`\'ı.') },
@@ -3494,6 +3649,66 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.5.0',
+    date: '2026-12-23',
+    title: t('Tab Bar: a floating bar of glass that stretches after your finger.', 'Tab Bar: parmağının peşinden esneyen, yüzen bir cam çubuk.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'tab-bar',
+        text: t(
+          'Tab Bar holds the main sections of an app, each an icon over a short word. Press a tab and the selection lifts into a lens that magnifies it in the selected colour; drag past either end and the whole bar stretches after the pointer, then springs back. The motion is ported from the open-source `unzoid/liquid-glass` (MIT) onto the kit\'s own engine. Keyboard, focus and panels come from UI SDK.',
+          'Tab Bar, bir uygulamanın ana bölümlerini taşır; her biri kısa bir sözcüğün üstünde bir ikon. Bir sekmeye basınca seçim, onu seçili renkte büyüten bir merceğe dönüşerek kalkar; iki uçtan birinin ötesine sürükleyince bütün çubuk işaretçinin peşinden esner, sonra geri yaylanır. Hareket, açık kaynak `unzoid/liquid-glass` projesinden (MIT) kitin kendi motoruna taşındı. Klavye, odak ve paneller UI SDK\'dan gelir.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card has two new glasses and a playground on its page to try them. It is `frosted` by default now; `surface="clear"` shows the page sharp and bends it at the rim. `tintAmount` sets how milky it is, `tintColor` colours it, and both glasses adapt to what is behind them so your text stays readable. The look changes once you copy it again: `surface="liquid"` keeps the card you have. Ported from `unzoid/liquid-glass` (MIT).',
+          'Card\'ın iki yeni camı, sayfasında da onları deneyebileceğin bir alan var. Artık varsayılanı `frosted`; `surface="clear"` sayfayı keskin gösterip kenarında büker. `tintAmount` ne kadar sütlü olduğunu belirler, `tintColor` renklendirir; iki cam da arkasındakine uyar, yazın okunur kalır. Görünüm yeniden kopyaladığında değişir: `surface="liquid"` eski kartı korur. `unzoid/liquid-glass` projesinden (MIT) taşındı.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'slide-to-confirm',
+        text: t(
+          'The thumb of Slide to Confirm rests as clear glass instead of white. Held, it is the lens it was; it still turns white while the action runs and takes the fill\'s colour once it is done.',
+          'Slide to Confirm\'ün topuzu artık beyaz değil, berrak cam olarak duruyor. Tutulunca eskisi gibi bir mercek; eylem çalışırken yine beyaza döner, bitince dolgunun rengini alır.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'button-group',
+        text: t(
+          'Button Group is clear glass by default: it bends the page behind it instead of being white. A `bg-*` class still colours it, and `material="tinted"` brings the white one back.',
+          'Button Group artık varsayılan olarak berrak cam: beyaz olmak yerine arkasındaki sayfayı büküyor. `bg-*` sınıfı onu yine boyar, `material="tinted"` beyaz olanı geri getirir.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'What opens over the page wears Card\'s frame: Dialog and its `alert`, and the surfaces of Select, Dropdown Menu, Popover and Menu. Light runs along the rim, a thin dark line lies outside it and the corners ease into the edges, in place of the flat line they had. Their tint and frost are as they were.',
+          'Sayfanın üstüne açılanlar Card\'ın çerçevesini taşıyor: Dialog ve `alert` hâli ile Select, Dropdown Menu, Popover ve Menu\'nün açılan yüzeyleri. Eski düz çizginin yerinde artık kenar boyunca ışık, dışında ince koyu bir çizgi ve kenarlara yumuşakça bağlanan köşeler var. Tonları ve buzları olduğu gibi.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          'The controls look different: a new glass, `hybrid`, is the default. It is frosted in the middle so labels read, clear at the rim where it bends the page, and lit from the side the pointer is on. Button, Action Button, clear Button Group, Tabs, Tab Bar, Search, Input and the buttons of Select, Dropdown Menu, Popover and Menu wear it once you copy them again. To keep the glass you have, wrap the app in `<GlassSurfaceProvider surface="liquid">`; anything with a `tint`, `blur` or `optics` of your own keeps it already. A third glass, `frosted`, is milky to its edge.',
+          'Denetimlerin görünümü değişiyor: yeni cam `hybrid` artık varsayılan. Ortası buzlu, bu yüzden etiketler okunuyor; kenarı berrak ve sayfayı büküyor; ışığı imlecin olduğu yandan geliyor. Button, Action Button, clear Button Group, Tabs, Tab Bar, Search, Input ile Select, Dropdown Menu, Popover ve Menu\'nün butonları, yeniden kopyaladığında bu camı giyer. Eski camı korumak için uygulamayı `<GlassSurfaceProvider surface="liquid">` ile sar; kendi `tint`, `blur` ya da `optics` değerini verdiğin bileşen zaten eski camında kalır. Üçüncü cam `frosted` kenarına kadar sütlü.',
+        ),
+      },
+      {
+        kind: 'improved',
+        text: t(
+          '`liquid` glass reads over text: where the page has text behind a Button, an Action Button, a clear Button Group, Tabs or a Tab Bar, the glass covers and blurs it as Card does, and clears again when the text is gone. On any other backdrop it looks as it did, and a `tint` of your own is kept.',
+          '`liquid` cam yazının üstünde okunuyor: bir Button, Action Button, clear Button Group, Tabs ya da Tab Bar\'ın arkasında sayfanın yazısı varsa cam onu Card gibi örtüp bulanıklaştırıyor, yazı gidince yine berraklaşıyor. Başka her zeminde göründüğü gibi kalıyor; kendi verdiğin `tint` de korunuyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.27',
     date: '2026-12-22',
     title: t('Glass buttons and triggers show keyboard focus again.', 'Cam düğmeler ve tetikleyiciler klavye odağını yeniden gösteriyor.'),
@@ -3872,14 +4087,14 @@ const EVERY_RELEASE: Release[] = [
   {
     version: '3.4.6',
     date: '2026-12-11',
-    title: t('Menu opens the way an iOS 26 menu does: thrown towards its place, past it, and back.', 'Menu artık iOS 26 menüsü gibi açılıyor: yerine doğru fırlıyor, onu aşıyor ve geri geliyor.'),
+    title: t('Menu opens in one throw: towards its place, past it, and back.', 'Menu artık tek bir fırlayışla açılıyor: yerine doğru gidiyor, onu aşıyor ve geri geliyor.'),
     changes: [
       {
         kind: 'improved',
         page: 'menu',
         text: t(
-          'Menu has a new opening, in the same time as before. The button\'s glass used to pour towards the menu on one spring, tall and narrow first, while the items waited in their place. It is now thrown towards the menu as a pill and swells into it: the edge that faces the menu and the size run on springs of their own, so the edge by the button is carried along behind the body, the glass lands past the menu (about a seventh of the way along, a little across) and comes back, and takes the menu\'s own corners as it settles. The label goes at once, and the items come into focus under the glass a fifth larger than they are and settle to their size. The motion is the context menu of iOS 26, measured frame by frame on a screen recording and played over Menu\'s own time. Closing, the glass shrinks back into the button box to box. `MENU` has the new springs (`reach`, `size`, `reachAcross`, `sizeAcross`, `contentZoom`) in place of `lead` and `follow`, and `/menu-lab` has their sliders.',
-          'Menu\'nün açılışı yenilendi, süresi aynı kaldı. Butonun camı eskiden tek bir yayla, önce uzun ve dar olarak menüye doğru akıyor, öğeler yerlerinde bekliyordu. Artık bir hap olarak menüye doğru fırlıyor ve şişerek ona dönüşüyor: menüye bakan kenar ile boyut kendi yaylarında gidiyor; böylece butondaki kenar gövdenin peşinden sürükleniyor, cam menüyü aşıyor (yol boyunca yaklaşık yedide bir, enine biraz) ve geri geliyor, otururken de menünün kendi köşelerini alıyor. Etiket hemen gidiyor; öğeler camın altında, olduklarından beşte bir büyük netleşip kendi boyutlarına oturuyor. Hareket iOS 26\'nın bağlam menüsü: bir ekran kaydında kare kare ölçüldü ve Menu\'nün kendi süresine yayıldı. Kapanırken cam kutudan kutuya butona geri küçülüyor. `MENU` içinde `lead` ve `follow` yerine yeni yaylar var (`reach`, `size`, `reachAcross`, `sizeAcross`, `contentZoom`); `/menu-lab` da bunların sürgülerini taşıyor.',
+          'Menu has a new opening, in the same time as before. The button\'s glass used to pour towards the menu on one spring, tall and narrow first, while the items waited in their place. It is now thrown towards the menu as a pill and swells into it: the edge that faces the menu and the size run on springs of their own, so the edge by the button is carried along behind the body, the glass lands past the menu (about a seventh of the way along, a little across) and comes back, and takes the menu\'s own corners as it settles. The label goes at once, and the items come into focus under the glass a fifth larger than they are and settle to their size. The motion was measured frame by frame on a screen recording of a native context menu and is played over Menu\'s own time. Closing, the glass shrinks back into the button box to box. `MENU` has the new springs (`reach`, `size`, `reachAcross`, `sizeAcross`, `contentZoom`) in place of `lead` and `follow`, and `/menu-lab` has their sliders.',
+          'Menu\'nün açılışı yenilendi, süresi aynı kaldı. Butonun camı eskiden tek bir yayla, önce uzun ve dar olarak menüye doğru akıyor, öğeler yerlerinde bekliyordu. Artık bir hap olarak menüye doğru fırlıyor ve şişerek ona dönüşüyor: menüye bakan kenar ile boyut kendi yaylarında gidiyor; böylece butondaki kenar gövdenin peşinden sürükleniyor, cam menüyü aşıyor (yol boyunca yaklaşık yedide bir, enine biraz) ve geri geliyor, otururken de menünün kendi köşelerini alıyor. Etiket hemen gidiyor; öğeler camın altında, olduklarından beşte bir büyük netleşip kendi boyutlarına oturuyor. Hareket, yerel bir bağlam menüsünün ekran kaydında kare kare ölçüldü ve Menu\'nün kendi süresine yayıldı. Kapanırken cam kutudan kutuya butona geri küçülüyor. `MENU` içinde `lead` ve `follow` yerine yeni yaylar var (`reach`, `size`, `reachAcross`, `sizeAcross`, `contentZoom`); `/menu-lab` da bunların sürgülerini taşıyor.',
         ),
       },
     ],

@@ -53,6 +53,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSPropert
 import { flushSync } from 'react-dom'
 
 import { GlassLayer, type GlassMaterial } from './glass-layer'
+import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { sweepFrom, sweepPage, type SWEEP, type SweepFrom } from './glass-sweep'
 
 export type GlassActionState = 'idle' | 'pending' | 'success'
@@ -101,6 +102,8 @@ export type GlassActionButtonProps = {
    */
   sweep?: boolean | GlassActionSweep
   material?: GlassMaterial
+  /** Which glass (clear): `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid` (`liquid` where you tint it yourself). */
+  surface?: GlassSurface
   size?: 'sm' | 'md' | 'lg'
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
@@ -190,6 +193,7 @@ export function GlassActionButton({
   icon,
   sweep = false,
   material = 'clear',
+  surface,
   size = 'md',
   tint,
   disabled = false,
@@ -198,6 +202,8 @@ export function GlassActionButton({
   ...rest
 }: GlassActionButtonProps) {
   const s = sizes[size]
+  // (A tint of yours is that of `liquid`.)
+  const glass = useGlassSurface(surface, tint === undefined && !className.includes('--glass-tint') ? DEFAULT_SURFACE : 'liquid')
   const [state, setState] = useState<GlassActionState>('idle')
   // The last action failed: the idle label gives way to `errorLabel` until the next press.
   const [failed, setFailed] = useState(false)
@@ -310,7 +316,7 @@ export function GlassActionButton({
       className={`inline-flex shrink-0 cursor-pointer items-center rounded-full font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-default ${s.host} ${fallback[material]} ${className}`}
       {...rest}
     >
-      <GlassLayer material={material} tint={tint} droplet={state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
+      <GlassLayer material={material} surface={glass} tint={tint} droplet={state === 'idle' ? 'apart' : 'merged'} pulse={landed} pulseHold={swollen} />
       <style href="liquid-glass-letters" precedence="default">
         {LETTERS_CSS}
       </style>

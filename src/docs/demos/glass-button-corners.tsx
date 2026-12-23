@@ -13,7 +13,7 @@ export default function Demo() {
           <span key={i} className="h-px bg-black/10 dark:bg-white/10" />
         ))}
       </div>
-      <GlassButton size="xl" tint={0.3} className="rounded-2xl" icon={<HugeiconsIcon icon={PlusIcon} />} iconPosition="start">
+      <GlassButton size="xl" className="rounded-2xl" icon={<HugeiconsIcon icon={PlusIcon} />} iconPosition="start">
         New project
       </GlassButton>
       <GlassButton size="xl" material="tinted" className="rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">

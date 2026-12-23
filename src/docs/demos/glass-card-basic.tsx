@@ -75,7 +75,7 @@ export default function Demo() {
         <div className="text-[12px] leading-snug font-semibold">
           <HugeiconsIcon icon={CloudIcon} className="mb-1 size-4 fill-current" />
           <p>Cloudy</p>
-          <p className="opacity-60">H:19° L:15°</p>
+          <p className="opacity-80">H:19° L:15°</p>
         </div>
       </GlassCard>
 
@@ -90,7 +90,7 @@ export default function Demo() {
               <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />
               <span>
                 <span className="block text-[13px] leading-tight font-semibold">{e.title}</span>
-                <span className="block text-[11px] font-medium opacity-60">{e.note}</span>
+                <span className="block text-[11px] font-medium opacity-80">{e.note}</span>
               </span>
             </li>
           ))}

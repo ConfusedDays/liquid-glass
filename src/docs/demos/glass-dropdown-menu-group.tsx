@@ -20,9 +20,8 @@ const fade = (col: number, row: number) => {
 }
 
 // The actions of a message. Some share a body of glass, some stand apart: nested groups, with
-// the outer one only spacing them. The glass is white unless a group brings its own colour,
-// as the back button does. Snooze stands apart in clear glass (`material="clear"`): it bends the
-// grid, and its rim mirrors the white glass beside it. The three dots stand apart and unfold
+// the outer one only spacing them. The glass is clear: it bends the grid behind it, and its rim
+// mirrors what lies beside it. The three dots stand apart and unfold
 // into a menu that settles around them.
 // Where the row would not fit (a phone), the labels step aside and the icons carry it.
 // Point at a body and it swells; press and it grows. Behind them, the Press demo's fine grid
@@ -40,7 +39,7 @@ export default function Demo() {
         ))}
       </div>
       <GlassButtonGroup aria-label="Message">
-        <GlassButtonGroup className="bg-neutral-900 text-white">
+        <GlassButtonGroup>
           <GlassButtonGroupItem aria-label="Back" className="px-0">
             <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
@@ -55,7 +54,7 @@ export default function Demo() {
             <span className="@max-[440px]:sr-only">Report</span>
           </GlassButtonGroupItem>
         </GlassButtonGroup>
-        <GlassButtonGroup material="clear">
+        <GlassButtonGroup>
           <GlassButtonGroupItem className="@max-[440px]:px-0">
             <HugeiconsIcon icon={Clock01Icon} />
             <span className="@max-[440px]:sr-only">Snooze</span>

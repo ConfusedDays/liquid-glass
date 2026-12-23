@@ -14,12 +14,11 @@ const fade = (col: number, row: number) => {
 }
 
 // The actions of a message. Some share a body of glass, some stand apart: nested groups, with
-// the outer one only spacing them. The glass is white unless a group brings its own colour,
-// as the back button does. Back and Snooze are icons until the pointer, a finger or the
+// the outer one only spacing them. The glass is clear: it bends the grid behind it, and its rim
+// mirrors what lies beside it. Back and Snooze are icons until the pointer, a finger or the
 // keyboard's focus is on them: then their word comes in beside the icon (`reveal`) and the
 // bodies beside them make room. Archive and Report have their word where the row fits
-// (`--glass-open`) and do the same where it does not (a phone). Snooze stands apart in clear
-// glass (`material="clear"`): it bends the grid, and its rim mirrors the white glass beside it.
+// (`--glass-open`) and do the same where it does not (a phone).
 // The three dots stand apart and are a Menu: their glass grows down into the menu and the dots
 // go, and it runs back the same way.
 // Point at a body and it swells; press and it grows. Behind them, the Press demo's fine grid
@@ -37,7 +36,7 @@ export default function Demo() {
         ))}
       </div>
       <GlassButtonGroup aria-label="Message">
-        <GlassButtonGroup className="bg-neutral-900 text-white">
+        <GlassButtonGroup>
           <GlassButtonGroupItem reveal="Back">
             <HugeiconsIcon icon={ArrowLeft02Icon} />
           </GlassButtonGroupItem>
@@ -50,7 +49,7 @@ export default function Demo() {
             <HugeiconsIcon icon={Flag02Icon} />
           </GlassButtonGroupItem>
         </GlassButtonGroup>
-        <GlassButtonGroup material="clear">
+        <GlassButtonGroup>
           <GlassButtonGroupItem reveal="Snooze">
             <HugeiconsIcon icon={Clock01Icon} />
           </GlassButtonGroupItem>

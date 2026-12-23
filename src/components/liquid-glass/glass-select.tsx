@@ -15,6 +15,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 import type { GlassTempo } from './engine'
 import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from './glass-popup'
+import type { GlassSurface } from './glass-surface'
 
 export type GlassSelectOption = { value: string; label: ReactNode; disabled?: boolean }
 
@@ -29,11 +30,13 @@ export type GlassSelectProps = {
   name?: string
   /** `quick`: it opens in 250 ms and shuts in 200 (Emil Kowalski's timings for a list that opens), the same motion played faster. Default: the page's tempo (`setGlassTempo`), else `default`, the time it was made with. */
   tempo?: GlassTempo
+  /** Which glass the control is made of: `hybrid`, the kit's own `liquid` or the milky `frosted` (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid`. */
+  surface?: GlassSurface
   className?: string
 }
 
-export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, disabled, name, tempo, className = '' }: GlassSelectProps) {
-  const popup = useGlassPopup({ matchWidth: true, tempo })
+export function GlassSelect({ label, options, value, defaultValue, onValueChange, placeholder, disabled, name, tempo, surface, className = '' }: GlassSelectProps) {
+  const popup = useGlassPopup({ matchWidth: true, tempo, surface })
   const controlled = value !== undefined ? { value } : {}
   const initial = defaultValue !== undefined ? { defaultValue } : {}
 

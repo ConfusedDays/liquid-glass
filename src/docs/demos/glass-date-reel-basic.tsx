@@ -27,7 +27,7 @@ const Say = ({ en, tr }: { en: string; tr: string }) => (
 
 // Flick a reel: it glides on and lands on an entry. Drag the year past its end and it stretches
 // back. The buttons set the value through UI SDK's controller and the reels turn to it, one after
-// another; the orange and the green are tinted glass, the middle one clear. The band across the
+// another; the orange and the green are tinted glass, the middle one clear all through (`surface="liquid"`). The band across the
 // reels is a flat fill, not glass, and nothing is drawn behind them. The reels, the buttons and the
 // line under them speak the page's language.
 export default function Demo() {
@@ -46,7 +46,7 @@ export default function Demo() {
         <GlassButton size="sm" material="tinted" className="bg-orange-500 text-white" onClick={() => send.setValue(at(0).slice(0, 11) + pad(Math.min(23, new Date().getHours() + 1)) + ':00')}>
           <Say en="In an hour" tr="Bir saat sonra" />
         </GlassButton>
-        <GlassButton size="sm" onClick={() => send.setValue(at(1))}>
+        <GlassButton size="sm" surface="liquid" onClick={() => send.setValue(at(1))}>
           <Say en="Tomorrow, 9:00" tr="Yarın, 09:00" />
         </GlassButton>
         <GlassButton size="sm" material="tinted" className="bg-purple-600 text-white" onClick={() => send.setValue(at(nextMonday()))}>

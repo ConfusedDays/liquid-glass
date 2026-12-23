@@ -7,7 +7,7 @@
 //     Slide to send $240
 //   </GlassSlideToConfirm>
 //
-//   idle      ( › )  Slide to send $240       the thumb rests as frosted white glass; the label
+//   idle      ( › )  Slide to send $240       the thumb rests as clear glass (`hybrid`); the label
 //                                             is dim and a band of light keeps crossing it, at
 //                                             rest and under the glass alike (`shimmer`)
 //   drag      ███═( › )  to send $240         clear glass: it bends the fill and the label
@@ -34,6 +34,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
+import { FROSTED, faceOf } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 export type GlassSlideState = 'idle' | 'pending' | 'success'
@@ -113,6 +114,8 @@ const WALL_GIVE = 0.75
 const SQUASH_RATE = 1.15
 const SQUASH = 0.2
 const SQUASH_TALL = 0.6
+/** Confirmed, the thumb's clear glass turns white (and back again) on this spring. */
+const WHITEN = { omega: 24, zeta: 1 }
 /** With `mirror`, the thumb's mark glows while the glass is clear: a faint white light, just around itself. */
 const MARK_GLOW = 'transition-[filter] duration-200 [[data-glass-traveling]_&]:[filter:drop-shadow(0_0_5px_rgb(255_255_255/0.35))]'
 /** The fill swells with the track, by this share of the track's bell. */
@@ -302,6 +305,8 @@ export function GlassSlideToConfirm({
     /** The fill's colour: the glass takes it on a success. */
     let fillColor: Rgb = [0.2, 0.57, 1]
     let surface: Rgb = [1, 1, 1]
+    /** The track lies on a dark page: the resting glass is dark, with a white icon. */
+    let dark = false
     // The gesture. `locked`: the thumb's home is the end (the action is running or done).
     let input: 'none' | 'drag' | 'hold' | 'keys' = 'none'
     let locked = live.current.state !== 'idle'
@@ -335,6 +340,8 @@ export function GlassSlideToConfirm({
     let homing = false
     let bulged = false
     const press: Spring = { x: 0, v: 0 }
+    /** What the thumb rests as: 0 = clear glass (idle), 1 = white (the action is running or done). */
+    const white: Spring = { x: locked ? 1 : 0, v: 0 }
     const collapse: Spring = { x: locked ? 1 : 0, v: 0 }
     // The thumb's marks: the spinner's share, the disc dissolved into the fill, chevron (0) to check (1).
     const spin: Spring = { x: 0, v: 0 }
@@ -446,6 +453,8 @@ export function GlassSlideToConfirm({
         fillColor = [f[0], f[1], f[2]]
         const page = engine.resolveColor(surfaceColorOf(root.parentElement))
         surface = [page[0], page[1], page[2]]
+        dark = 0.2126 * page[0] + 0.7152 * page[1] + 0.0722 * page[2] <= 0.5
+        root.dataset.glassTone = dark ? 'dark' : 'light'
       }
     }
 
@@ -649,6 +658,8 @@ export function GlassSlideToConfirm({
       if (still) {
         x.x = tail.x = goal
         x.v = tail.v = swell.x = swell.v = 0
+        white.x = locked ? 1 : 0
+        white.v = 0
         stopLens()
       } else {
         const following = input === 'drag' || input === 'hold'
@@ -668,7 +679,8 @@ export function GlassSlideToConfirm({
         }
         const c = stepSpring(tail, x.x, TAIL, dt)
         const e = stepSpring(swell, following ? 1 : 0, MEMBRANE, dt)
-        moving = a || b || c || e
+        const f = stepSpring(white, locked ? 1 : 0, WHITEN, dt)
+        moving = a || b || c || e || f
       }
       // The thumb reached the end: the action starts and the track draws into the thumb.
       if (locked && !arrived && !reopening && Math.abs(x.x - travel) <= d * 0.06) {
@@ -759,7 +771,16 @@ export function GlassSlideToConfirm({
         }
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
-        const frost = 1 - pc
+        // At rest it is the kit's clear glass (`hybrid`), which gives way to the held lens; white only once confirmed.
+        const pale = clamp(white.x)
+        const frost = (1 - pc) * pale
+        const open = Math.max(pc, 1 - pale)
+        const share = Math.min((1 - pc) * (1 - pale), 0.9999)
+        const face = share > 0.002 ? faceOf('hybrid', d, d, dark) : undefined
+        if (face) {
+          face.share = share
+          face.frost = FROSTED.frost
+        }
         // Room for the thumb's shadow on either side: its far, soft part reaches about 0.6 of the
         // thumb's width past its edge while it is held, and the canvas fades out over its last 14 px.
         // A thumb that ended in success is lit past its edge (the engine's halo, which fades over
@@ -792,6 +813,7 @@ export function GlassSlideToConfirm({
           shadowSoftness: 34 * OPTICS * lerp(0.6, 1, pc),
           shadowOffset: 22 * OPTICS * lerp(0.5, 1, pc),
           strength: 1,
+          face,
           color: mixRgb(color, fillColor, clamp(dissolve.x)),
           surface,
           edgeClear: 0,
@@ -809,9 +831,9 @@ export function GlassSlideToConfirm({
               })
               paintBand(back, box)
             },
-            refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
+            refract: lerp(6, 37, open) * OPTICS * lerp(0.06, 1, open),
             magnify: 0.12 * pc,
-            dispersion: 0.12 * pc,
+            dispersion: 0.12 * open,
             blurCenter: lerp(0.35, 4, frost),
             blurEdge: lerp(2.2, 4, frost),
             frost,
@@ -841,7 +863,7 @@ export function GlassSlideToConfirm({
         }
       },
       // The flat disc hides only once the lens has drawn its first frame. The icon takes the
-      // fill's text colour only while the glass is clear, never on the frosted glass at rest.
+      // fill's text colour only while the glass is held or travels, never at rest.
       drawn: () => {
         if (!lensOn || 'glassMoving' in root.dataset) return
         root.dataset.glassMoving = ''
@@ -963,7 +985,7 @@ export function GlassSlideToConfirm({
     root.addEventListener('blur', letGo)
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
-      // The thumb is glass at rest too: white, then the fill's colour once confirmed.
+      // The thumb is glass at rest too: clear, then white and the fill's colour once confirmed.
       if (view.visible) {
         startLens()
         view.dirty = true
@@ -989,6 +1011,8 @@ export function GlassSlideToConfirm({
     }, HINT_EVERY)
     measure()
     write()
+    // (The resting glass is drawn by the engine's second program: started on ahead of its first frame.)
+    engine?.prepare()
     engine?.add(view)
 
     return () => {
@@ -1072,14 +1096,14 @@ export function GlassSlideToConfirm({
           {text}
         </span>
       </span>
-      {/* The thumb: frosted white glass with a dark icon, drawn by the glass engine (the flat disc is
-          only its fallback). It clears while it moves, the icon on top in the fill's text colour (on a
+      {/* The thumb: clear glass, its icon dark on a light page and white on a dark one, drawn by the
+          glass engine (the flat white disc is only its fallback). While it moves the icon is on top in the fill's text colour (on a
           bare track: dark on a light page, white on a dark one). Once
           confirmed the spinner takes the icon's place; on a success the glass takes the fill's colour. */}
       <span
         aria-hidden
         data-glass-slide="thumb"
-        className={`absolute top-1 left-1 z-40 flex items-center justify-center text-neutral-900 transition-colors duration-150 ${fill ? '[[data-glass-traveling]_&]:text-[color:var(--glass-slide-ink)]' : 'dark:[[data-glass-traveling]_&]:text-white'} [&_svg]:shrink-0 ${s.thumb}`}
+        className={`absolute top-1 left-1 z-40 flex items-center justify-center text-neutral-900 transition-colors duration-150 ${fill ? '[[data-glass-traveling]_&]:text-[color:var(--glass-slide-ink)]' : 'dark:[[data-glass-traveling]_&]:text-white'} [[data-glass-moving][data-state=idle][data-glass-tone=dark]:not([data-glass-traveling])_&]:text-white [&_svg]:shrink-0 ${s.thumb}`}
       >
         <span
           data-glass-slide="disc"

@@ -22,10 +22,10 @@ export default function Demo() {
           />
         ))}
       </div>
-      <GlassButton size="lg" tint={0.2} aria-label="Add" className="w-12 !px-0">
+      <GlassButton size="lg" aria-label="Add" className="w-12 !px-0">
         <HugeiconsIcon icon={PlusIcon} />
       </GlassButton>
-      <GlassButton size="lg" tint={0.2}>
+      <GlassButton size="lg">
         Hold and drag
       </GlassButton>
       <GlassButton size="lg" material="tinted" aria-label="Record" className="w-12 bg-neutral-900 !px-0 text-white dark:bg-white dark:text-neutral-900">

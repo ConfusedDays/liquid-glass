@@ -27,6 +27,7 @@ import { Route as Char123LocaleChar125PullLabRouteImport } from './routes/{-$loc
 import { Route as Char123LocaleChar125SearchLabRouteImport } from './routes/{-$locale}/search-lab'
 import { Route as Char123LocaleChar125SelectLabRouteImport } from './routes/{-$locale}/select-lab'
 import { Route as Char123LocaleChar125SponsorsRouteImport } from './routes/{-$locale}/sponsors'
+import { Route as Char123LocaleChar125SurfaceLabRouteImport } from './routes/{-$locale}/surface-lab'
 import { Route as Char123LocaleChar125SweepLabRouteImport } from './routes/{-$locale}/sweep-lab'
 import { Route as Char123LocaleChar125ToastLabRouteImport } from './routes/{-$locale}/toast-lab'
 import { Route as Char123LocaleChar125TuneRouteImport } from './routes/{-$locale}/tune'
@@ -141,6 +142,12 @@ const Char123LocaleChar125SponsorsRoute =
     path: '/sponsors',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125SurfaceLabRoute =
+  Char123LocaleChar125SurfaceLabRouteImport.update({
+    id: '/surface-lab',
+    path: '/surface-lab',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125SweepLabRoute =
   Char123LocaleChar125SweepLabRouteImport.update({
     id: '/sweep-lab',
@@ -196,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/search-lab': typeof Char123LocaleChar125SearchLabRoute
   '/{-$locale}/select-lab': typeof Char123LocaleChar125SelectLabRoute
   '/{-$locale}/sponsors': typeof Char123LocaleChar125SponsorsRoute
+  '/{-$locale}/surface-lab': typeof Char123LocaleChar125SurfaceLabRoute
   '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
   '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
@@ -220,6 +228,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/search-lab': typeof Char123LocaleChar125SearchLabRoute
   '/{-$locale}/select-lab': typeof Char123LocaleChar125SelectLabRoute
   '/{-$locale}/sponsors': typeof Char123LocaleChar125SponsorsRoute
+  '/{-$locale}/surface-lab': typeof Char123LocaleChar125SurfaceLabRoute
   '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
   '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
@@ -247,6 +256,7 @@ export interface FileRoutesById {
   '/{-$locale}/search-lab': typeof Char123LocaleChar125SearchLabRoute
   '/{-$locale}/select-lab': typeof Char123LocaleChar125SelectLabRoute
   '/{-$locale}/sponsors': typeof Char123LocaleChar125SponsorsRoute
+  '/{-$locale}/surface-lab': typeof Char123LocaleChar125SurfaceLabRoute
   '/{-$locale}/sweep-lab': typeof Char123LocaleChar125SweepLabRoute
   '/{-$locale}/toast-lab': typeof Char123LocaleChar125ToastLabRoute
   '/{-$locale}/tune': typeof Char123LocaleChar125TuneRoute
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/search-lab'
     | '/{-$locale}/select-lab'
     | '/{-$locale}/sponsors'
+    | '/{-$locale}/surface-lab'
     | '/{-$locale}/sweep-lab'
     | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/search-lab'
     | '/{-$locale}/select-lab'
     | '/{-$locale}/sponsors'
+    | '/{-$locale}/surface-lab'
     | '/{-$locale}/sweep-lab'
     | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
@@ -325,6 +337,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/search-lab'
     | '/{-$locale}/select-lab'
     | '/{-$locale}/sponsors'
+    | '/{-$locale}/surface-lab'
     | '/{-$locale}/sweep-lab'
     | '/{-$locale}/toast-lab'
     | '/{-$locale}/tune'
@@ -466,6 +479,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125SponsorsRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/surface-lab': {
+      id: '/{-$locale}/surface-lab'
+      path: '/surface-lab'
+      fullPath: '/{-$locale}/surface-lab'
+      preLoaderRoute: typeof Char123LocaleChar125SurfaceLabRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/sweep-lab': {
       id: '/{-$locale}/sweep-lab'
       path: '/sweep-lab'
@@ -544,6 +564,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125SearchLabRoute: typeof Char123LocaleChar125SearchLabRoute
   Char123LocaleChar125SelectLabRoute: typeof Char123LocaleChar125SelectLabRoute
   Char123LocaleChar125SponsorsRoute: typeof Char123LocaleChar125SponsorsRoute
+  Char123LocaleChar125SurfaceLabRoute: typeof Char123LocaleChar125SurfaceLabRoute
   Char123LocaleChar125SweepLabRoute: typeof Char123LocaleChar125SweepLabRoute
   Char123LocaleChar125ToastLabRoute: typeof Char123LocaleChar125ToastLabRoute
   Char123LocaleChar125TuneRoute: typeof Char123LocaleChar125TuneRoute
@@ -570,6 +591,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125SearchLabRoute: Char123LocaleChar125SearchLabRoute,
     Char123LocaleChar125SelectLabRoute: Char123LocaleChar125SelectLabRoute,
     Char123LocaleChar125SponsorsRoute: Char123LocaleChar125SponsorsRoute,
+    Char123LocaleChar125SurfaceLabRoute: Char123LocaleChar125SurfaceLabRoute,
     Char123LocaleChar125SweepLabRoute: Char123LocaleChar125SweepLabRoute,
     Char123LocaleChar125ToastLabRoute: Char123LocaleChar125ToastLabRoute,
     Char123LocaleChar125TuneRoute: Char123LocaleChar125TuneRoute,

@@ -27,6 +27,7 @@ One need, one component. They never overlap.
 | Press | One glass button, or a router link styled as one | `GlassButton` | `button` |
 | Merge | One async action whose result shows on the button (Deploy → Deploying… → Deployed ✓) | `GlassActionButton` | `action-button` |
 | Travel | Tabs or a segmented control with a sliding glass lens | `GlassTabs` | `tabs` |
+| Navigate | A floating tab bar for the main sections of an app | `GlassTabBar` | `tab-bar` |
 | Flow | A one-word "New" badge with its text flowing through glass | `GlassBadge` | `badge` |
 | Drag | A deliberate action a stray tap must not trigger (Slide to send $240 → Sending… → Sent ✓) | `GlassSlideToConfirm` | `slide-to-confirm` |
 | Hold | A small card of content over colour, imagery or motion (a weather widget, a now-playing card) | `GlassCard` | `card` |
@@ -66,8 +67,9 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassButton` | index | `material` (`clear` \| `tinted`), `size`, `icon`, `iconPosition`, `tint`, `asChild` |
 | `GlassActionButton` | index | `onAction`, `pendingLabel`, `successLabel`, `resetAfter`, `size`, `sweep` (`true` or `{ change, from, colors }`: its success turns the whole page, as `sweepPage` does) |
 | `GlassTabs` | index | `options`, `value`, `onValueChange`, `aria-label`, `size` |
+| `GlassTabBar` | `glass-tab-bar` | `items` (`value`, `label`, `icon`, `disabled`), `aria-label`, `value` / `defaultValue`, `onValueChange`, and a `GlassTabBarPanel` for each value as `children` |
 | `GlassSlideToConfirm` | index | `children` (the instruction, a string), `onConfirm`, `pendingLabel`, `successLabel`, `errorLabel`, `fillClassName`, `size` |
-| `GlassCard` | index | `blur` (`3px`), `tint` (`0.85` light, `0.62` dark), `live` when something moves behind it, `material` |
+| `GlassCard` | index | `surface` (`frosted`, or `clear` for sharp glass), `tintAmount` (`clear` `default` `tinted`, 0–1), `tintColor` (its opacity is the strength), `adaptive`, `live` when something moves behind it, `material` |
 | `GlassButtonGroup` | index | `GlassButtonGroupItem`, `GlassButtonGroupSeparator`, `GlassButtonGroupText`; `orientation`, `size`, `material`, `disabled` |
 | `RangeSlider` | `controls/RangeSlider` | `value`, `onChange`, `min`, `max`, `step`, `label`, `size` |
 | `Switch` | `controls/Switch` | `checked`, `onChange`, `label`, `size` |
@@ -119,7 +121,7 @@ import { GlassActionButton, GlassButton, GlassTabs } from '@/components/liquid-g
 
 ## The group is the glass, its items are plain
 
-`GlassButtonGroup` draws one body of glass and its items are plain buttons (`GlassButtonGroupItem`): never put a `GlassButton` inside it. It is tinted white by default; colour it with a `bg-*` class on the group, or pass `material="clear"`. Nest groups to set some actions apart. It is a toolbar: give it an `aria-label`; Tab stops in it once and the arrow keys move between its items.
+`GlassButtonGroup` draws one body of glass and its items are plain buttons (`GlassButtonGroupItem`): never put a `GlassButton` inside it. It is clear glass by default; colour it with a `bg-*` class on the group, or pass `material="tinted"` for white. Nest groups to set some actions apart. It is a toolbar: give it an `aria-label`; Tab stops in it once and the arrow keys move between its items.
 
 ## The button becomes what it opens
 
@@ -196,6 +198,8 @@ General layout craft (hierarchy, responsive structure, right-to-left) is not thi
 Buttons, a toolbar, tabs, a slider and a menu are glass. A sidebar, an inspector or a timeline is a plain element with its own background and border. `GlassCard` is a small card over colour or motion, never a layout box. One `GlassActionButton` per screen.
 
 ### Give clear glass something to bend
+
+Three surfaces: `hybrid` (default), frosted in the middle with a clear rim that bends and a light that follows the pointer; `liquid`, clear all through; and `frosted`, milky to its edge, the easiest to read text on over a busy page and what `GlassCard` is made of by default (it can also be `clear`). Set one for the whole app with `<GlassSurfaceProvider surface="liquid">` from `glass-surface`, or `surface` on `GlassButton`, `GlassActionButton`, `GlassButtonGroup` (clear), `GlassTabs`, `GlassTabBar`, `GlassCard`, `GlassSelect`, `GlassDropdownMenu`, `GlassPopover`, `GlassMenu`, `GlassSearch` and `GlassInput`. A `tint`, `blur` or `optics` of your own belongs to `liquid`, and a component that has one is `liquid` unless its `surface` or a provider says otherwise. Don't mix surfaces on one screen.
 
 Clear glass over a flat, empty panel reads as a grey pill: there, use `material="tinted"` with a `bg-*` class. A mask that is one gradient (a fade at an edge) is seen too. The glass does not see shadows, `::before`/`::after`, conic gradients, other masks, rotation or CSS filters.
 
