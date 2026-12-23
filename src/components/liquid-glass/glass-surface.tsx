@@ -12,8 +12,8 @@
 // `liquid` is the kit's own glass: clear, bent deep at the rim, lit from the side.
 // `frosted` is a soft, milky glass: what lies behind is blurred, its tones are drawn towards
 // white (black on a dark page), and the light comes from straight above.
-// `hybrid` is both: the body, the tones and the light of `frosted`, with a rim as clear as the
-// kit's own, which bends what is behind it; and its light comes from the side the pointer is on.
+// `hybrid` is `frosted` with a brighter light on its rim, which comes from the side the pointer is
+// on; what is behind it is blurred as `frosted` blurs it, to the very edge. On a dark page it is darker.
 // The lens that moves over Tabs is the clear glass of `liquid`, that of Tab Bar is `frosted`'s
 // (its `lens` says otherwise), and on a dark page the light on the glass is that of `liquid`, and a Card is its Card, line and all.
 //
@@ -110,8 +110,8 @@ export function frameOf(dark: boolean, body = 1): NonNullable<GlassLens['frame']
   return { shine, sheen, hairline, hairlineCap, body }
 }
 
-/** `hybrid`, over `frosted`: how clear the rim is, how wide it is and how far it bends at the very edge (shares of the glass's shorter side, and the most each may be), and how much its light follows the pointer. On a dark page its body stays darker over bright colour, so that white text reads there (4.5:1). */
-export const HYBRID = { clear: 0.9, band: 0.24, bandMost: 24, bend: 0.5, bendMost: 34, follow: 1, shine: 1.5, dark: { gain: 0.62, curve: 0.34 } }
+/** `hybrid`, over `frosted`: how much its light follows the pointer, and how much brighter that light is. On a dark page its body stays darker over bright colour, so that white text reads there (4.5:1). */
+export const HYBRID = { follow: 1, shine: 1.5, dark: { gain: 0.62, curve: 0.34 } }
 
 /** The face of glass this large. `amount`: GlassLook.amount, on `frosted`. `floating`: it stands off the page (a tab bar), and casts the deeper shadow. */
 export function faceOf(surface: Exclude<GlassSurface, 'liquid'> | 'clear', width: number, height: number, dark: boolean, floating = false, amount = 0.5): GlassFace {
@@ -133,7 +133,6 @@ export function faceOf(surface: Exclude<GlassSurface, 'liquid'> | 'clear', width
     shine: tone.shine * (hybrid ? HYBRID.shine : 1),
     ...(bare ? (dark ? CLEAR.dark : CLEAR.light) : undefined),
     dark,
-    rim: hybrid ? { clear: HYBRID.clear, band: Math.min(HYBRID.bandMost, shorter * HYBRID.band), bend: Math.min(HYBRID.bendMost, shorter * HYBRID.bend) } : undefined,
     follow: hybrid && !dark ? HYBRID.follow : undefined,
     // On a dark page the light is the kit's own, and the face draws no line around itself.
     ...(hybrid && dark ? { kitLight: 0.6, hairline: 0 } : undefined),

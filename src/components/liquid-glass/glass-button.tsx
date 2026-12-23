@@ -32,7 +32,7 @@ export type GlassButtonProps = {
   children?: ReactNode
   /** Glass look. Default `clear`. */
   material?: GlassMaterial
-  /** Which glass: the kit's own `liquid`, the milky `frosted`, or `hybrid`, frosted with a clear rim and a light that follows the pointer (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid` (`liquid` where you tint or tune the glass yourself). */
+  /** Which glass: the kit's own `liquid`, the milky `frosted`, or `hybrid`, frosted with a brighter rim whose light follows the pointer (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `hybrid` (`liquid` where you tint or tune the glass yourself). */
   surface?: GlassSurface
   size?: GlassButtonSize
   /** An icon element (e.g. a Hugeicons icon). */

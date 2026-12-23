@@ -41,11 +41,6 @@ export type GlassFace = {
   sheen: number
   hairline: number
   hairlineCap: number
-  /**
-   * The rim left clear, as the kit's own glass has it, and not frosted (`hybrid`): how clear (0–1), over
-   * how wide a band, and how far it bends what is seen through it at the very edge. Left out, none.
-   */
-  rim?: { clear: number; band: number; bend: number }
   /** The light on the rim comes from the pointer's side while there is one, by this much (0–1); else from straight above. */
   follow?: number
   /**
@@ -1072,7 +1067,9 @@ uniform vec4 uBezel;
 uniform float uBezelShine;
 #ifdef FACE
 uniform vec4 uTab;
-uniform vec4 uFace, uFaceBend, uFaceLight, uFaceCast, uFaceRim;
+uniform vec4 uFace, uFaceBend, uFaceLight, uFaceCast;
+// How much its light leans to the pointer's side; under 0, the light is the kit's own.
+uniform float uFaceAim;
 // How much of the glass is the face (under 1: laid over the lens's own), how far its frost gathers,
 // and how far past the body it fades out over a blob.
 uniform vec3 uFaceMore;
@@ -1260,7 +1257,7 @@ vec4 tabFace(vec2 p) {
   float depth = max(-d, 0.0);
   float weight = uTab.x * (1.0 - smoothstep(0.16, 0.4, depth / min(h.x, h.y)));
   if (weight > 0.0) {
-    vec3 lit = faceFinish(seen, n, d, px, uFaceLight.xy, uFaceRim.w);
+    vec3 lit = faceFinish(seen, n, d, px, uFaceLight.xy, uFaceAim);
     lit *= 1.0 - min(faceLine(-d, px * 0.9, px) / max(cover, 1e-4), 1.0) * mix(0.16, 0.07 * (1.0 - abs(n.y)), uTab.w);
     seen = mix(seen, lit, weight);
   }
@@ -1500,11 +1497,11 @@ vec3 faceGlass(vec3 frost, vec2 local, vec2 n, float d) {
     seen = mix(seen, faceFrost(uCenter + local + n * outer * uCssPx, uFaceMore.y), 0.6 * (1.0 - within));
   }
   if (uFaceTint.a > 0.0) seen = mix(seen, clamp(uFaceTint.rgb * (0.75 + 0.5 * faceLuma(seen)), 0.0, 1.0), uFaceTint.a);
-  vec3 lit = faceFinish(seen, n, dist, px, uFaceLight.xy, uFaceRim.w);
+  vec3 lit = faceFinish(seen, n, dist, px, uFaceLight.xy, uFaceAim);
   // Colour brighter than what is under the rim, up to 60px off, spills onto it.
   bool crisp = uFaceMore.y <= 0.0;
   float reach = min(crisp ? 5.0 : 12.0, 0.6 * halfMin);
-  if (within < reach && uFaceRim.w >= 0.0) {
+  if (within < reach && uFaceAim >= 0.0) {
     float wash = 1.0 - within / reach;
     vec2 edge = uCenter + local - n * d;
     vec2 ray = n * 60.0 * uCssPx;
@@ -1794,15 +1791,9 @@ void main() {
       outColor = vec4(frost, 1.0);
       return;
     }
-    // A clear rim, with the kit's own bend and its split of the colours: the frost begins inside it.
-    if (uFaceRim.x > 0.0) {
-      float in01 = 1.0 - smoothstep(0.0, uFaceRim.y * uCssPx, -dist);
-      vec3 through = bent(uCenter + local, -n * uFaceRim.z * uCssPx * pow(in01, 1.6), 0.025, max(uBlurShift, 0.0) + 1.4);
-      frost = mix(frost, through, uFaceRim.x * smoothstep(0.0, 0.9, in01));
-    }
     vec3 face = faceGlass(frost * (1.0 - uFaceBend.z), local, n, dist);
     faceBody = face;
-    if (uFaceRim.w >= 0.0) {
+    if (uFaceAim >= 0.0) {
       // The light of a press is the kit's own (GLOW, LIGHT).
       float glow = glowAt;
       if (uNearCount > 0.0) glow = glow * ownLight + glowNear;
@@ -1969,7 +1960,7 @@ void main() {
   // Frosted resting state: a still lens is the flat highlight colour.
   glass = mix(glass, mix(uColor, uBlobLook.rgb, own), frostCover * step(0.5, uTextured));
 #ifdef FACE
-  if (blends && uFaceRim.w < 0.0) glass = mix(glass, faceBody, faceShare);
+  if (blends && uFaceAim < 0.0) glass = mix(glass, faceBody, faceShare);
 #endif
   // Melted into a neighbour (COHESION), the glass turns into that one's tint or colour across the
   // bridge. Clear glass beside tinted turns all the way by the line, for the tinted side cannot
@@ -2140,7 +2131,7 @@ void main() {
     }
     glass = mix(glass, framed, frameHere);
   }
-  if (blends && uFaceRim.w >= 0.0) glass = mix(glass, faceBody, faceShare);
+  if (blends && uFaceAim >= 0.0) glass = mix(glass, faceBody, faceShare);
 #endif
   vec4 col = mix(outsideCol, vec4(clamp(glass, 0.0, 1.0), 1.0), mask * cover);
   // Front layer (selected labels) sits on the frosted pill and fades as the lens clears.
@@ -3388,7 +3379,7 @@ function createEngine(): GlassEngine | null {
       const dye = face?.tint
       set('uFaceTint', dye?.color[0] ?? 0, dye?.color[1] ?? 0, dye?.color[2] ?? 0, clamp(dye?.alpha ?? 0))
       set('uFaceMade', face?.split ?? 0, face?.squircle ? 1 : clamp(frame?.body ?? 0))
-      set('uFaceRim', face?.rim?.clear ?? 0, face?.rim?.band ?? 1, face?.rim?.bend ?? 0, face?.kitLight !== undefined ? -1 : (face?.follow ?? 0) * aimOf(m).mix)
+      set('uFaceAim', face?.kitLight !== undefined ? -1 : (face?.follow ?? 0) * aimOf(m).mix)
       set('uFaceCast', face?.shadow.y ?? 0, face?.shadow.sigma ?? 1, face?.shadow.alpha ?? 0, r?.tab?.px ?? 1)
     }
     set('uCssPx', 1 / unit)

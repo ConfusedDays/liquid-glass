@@ -344,8 +344,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let cover = TINT
   /** What the control is made of. (The surface that opens is frosted on every one of them: CARD.) */
   let kind: GlassSurface = 'liquid'
-  /** Text of the page lies behind the control: its clear rim frosts over, as GlassLayer's does. */
-  let wordy = false
   /** And how much covers the surface: the card's, or nearly all of it under a painted control, so the list keeps its colour. */
   let cardCover = CARD.tint
   /** The surface's own tint colour: Card's, or the control's on a control painted in its own colour. */
@@ -884,7 +882,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       // two; by the time the surface lets go the face ends at the control again.
       face.spread = lerp(FACE_SPREAD, 3, smooth(0.55, 0.95, s.t))
       if (face.kitLight !== undefined) face.kitLight = cover
-      if (face.rim && wordy) face.rim.clear *= 0.1
     }
     return {
       face,
@@ -988,7 +985,6 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
               },
               found,
             })
-            wordy = found.text
             page.pinned = found.pinned
             page.rigid = !found.loose && !found.touched
           }
