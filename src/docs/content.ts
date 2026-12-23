@@ -3506,7 +3506,7 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
-    version: '3.4.30',
+    version: '3.4.31',
     date: '2026-12-23',
     title: t('Keyboard focus shows in Accordion, Dialog, Popover, Toast, Search and Input too.', 'Klavye odağı Accordion, Dialog, Popover, Toast, Search ve Input içinde de görünüyor.'),
     changes: [
@@ -3515,6 +3515,21 @@ const EVERY_RELEASE: Release[] = [
         text: t(
           'Tab onto an Accordion heading, or onto a button inside a Dialog, a Popover, a Toast, Search or Input, and the blue outline marks it. The class that hides the browser\'s own outline had been hiding this one with it. A click or a tap on them still draws no outline.',
           'Bir Accordion başlığına ya da Dialog, Popover, Toast, Search veya Input içindeki bir düğmeye Tab ile gelince mavi çerçeve onu gösteriyor. Tarayıcının kendi çerçevesini gizleyen sınıf bunu da gizliyordu. Tıklayınca ya da dokununca yine çerçeve çıkmıyor.',
+        ),
+      },
+    ],
+  },
+  {
+    version: '3.4.30',
+    date: '2026-12-23',
+    title: t('Buttons in a dialog keep their edges.', 'İletişim kutusundaki düğmeler kenarlarını koruyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'A button in a dialog or a popover could lose part of its glass where it lay over a button of the page behind it. Buttons still melt together within the same dialog. Thanks to MuChuan129.',
+          'İletişim kutusundaki ya da Popover içindeki bir düğme, arkadaki sayfada bir düğmenin üstüne geldiğinde camının bir kısmını kaybedebiliyordu. Aynı iletişim kutusundaki düğmeler hâlâ birbirine kavuşuyor. MuChuan129\'a teşekkürler.',
         ),
       },
     ],
