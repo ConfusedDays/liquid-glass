@@ -101,8 +101,9 @@ const ITEMS: RegistryItem[] = [
   {
     name: 'action-button',
     title: 'GlassActionButton',
-    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays; with `sweep`, its success turns the whole page behind a wave of colour (sweepPage, its wave and the page\'s gather included).',
+    description: 'Merge: an async action button whose arrow droplet melts into the body when pressed, and stays; with `sweep`, its success turns the whole page behind a wave of colour (sweepPage, its wave and the page\'s gather included). Needs @ui-sdk/core and @ui-sdk/react.',
     entries: [liquid('glass-action-button.tsx')],
+    dependencies: ['@ui-sdk/core'],
   },
   { name: 'tabs', title: 'GlassTabs', description: 'Travel: a segmented control whose selection travels as a lens (GlassLens included). Needs @ui-sdk/core and @ui-sdk/react.', entries: [liquid('glass-tabs.tsx'), liquid('glass-counter.tsx')], dependencies: ['@ui-sdk/core'] },
   { name: 'badge', title: 'GlassBadge', description: 'Flow: a glass badge with its text flowing through the lens.', entries: [liquid('glass-badge.tsx')] },
@@ -782,6 +783,13 @@ and do not modify the files in components/liquid-glass/.`,
         ],
       },
       { type: 'install', item: 'action-button' },
+      {
+        type: 'p',
+        text: t(
+          'The button itself (no second press while the action runs, the busy state, focus, a disabled `<fieldset>`) is UI SDK\'s Button, so Action Button needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Butonun kendisi (eylem sürerken ikinci basışı almaması, meşgul durumu, odak, devre dışı bir `<fieldset>`) UI SDK\'nın Button\'ıdır; bu yüzden Action Button `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
       h('Usage', 'Kullanım'),
       {
         type: 'code',
@@ -874,7 +882,7 @@ and do not modify the files in components/liquid-glass/.`,
           },
           { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: t('As on GlassButton.', 'GlassButton\'daki gibi.') },
           { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: t('Height 32, 40 or 48 px.', 'Yükseklik 32, 40 ya da 48 px.') },
-          { name: '…rest', type: 'button attributes', description: t('Passed to the `<button>` (not `onClick`: use `onAction`).', '`<button>`\'a aktarılır (`onClick` değil: `onAction` kullan).') },
+          { name: '…rest', type: 'UI SDK Button props', description: t('Passed to UI SDK\'s Button and on to the `<button>`: `disabled`, `focusableWhenDisabled`, `type`, `ref` and any attribute (not `onClick`: use `onAction`).', 'UI SDK\'nın Button\'ına, oradan da `<button>`\'a aktarılır: `disabled`, `focusableWhenDisabled`, `type`, `ref` ve her öznitelik (`onClick` değil: `onAction` kullan).') },
         ],
       },
       h('Accessibility', 'Erişilebilirlik'),
@@ -883,7 +891,8 @@ and do not modify the files in components/liquid-glass/.`,
         items: [
           t('A real `<button>`; Enter and Space run the action.', 'Gerçek bir `<button>`; Enter ve Space eylemi çalıştırır.'),
           t('Pending sets `aria-busy`, and pending or done sets `aria-disabled` instead of `disabled`, so focus stays on the button.', 'Bekleme `aria-busy` koyar; bekleme ya da bitmiş durum `disabled` yerine `aria-disabled` koyar, böylece odak butonda kalır.'),
-          t('A `role="status"` region announces the pending and success labels.', 'Bir `role="status"` bölgesi bekleme ve başarı etiketlerini duyurur.'),
+          t('While it is pending or done a press does nothing: `onAction` does not run again and, with `type="submit"`, its form is not sent again.', 'Beklerken ya da bittiğinde basmak hiçbir şey yapmaz: `onAction` yeniden çalışmaz, `type="submit"` ise formu yeniden gönderilmez.'),
+          t('A `role="status"` region announces the pending, success and error labels.', 'Bir `role="status"` bölgesi bekleme, başarı ve hata etiketlerini duyurur.'),
           t('With reduced motion the droplet and labels switch without animation, and `sweep` plays nothing: the page just turns.', 'Hareketi azalt açıksa damla ve etiketler animasyonsuz değişir, `sweep` de hiçbir şey oynatmaz: sayfa yalnızca döner.'),
         ],
       },
@@ -3513,6 +3522,21 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '3.4.33',
+    date: '2026-12-23',
+    title: t('Action Button stands on UI SDK\'s Button.', 'Action Button artık UI SDK\'nın Button\'ı üstünde.'),
+    changes: [
+      {
+        kind: 'improved',
+        page: 'action-button',
+        text: t(
+          'Action Button takes its press, its busy state and its focus from UI SDK\'s Button. It looks and moves as before, but now needs `@ui-sdk/core` and `@ui-sdk/react`; the install command adds them. With `type="submit"`, pressing it again while it is pending or done no longer sends the form a second time. It also takes `focusableWhenDisabled`.',
+          'Action Button basışını, meşgul durumunu ve odağını UI SDK\'nın Button\'ından alıyor. Görünüm ve hareket aynı; ama artık `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyuyor, kurulum komutu onları ekliyor. `type="submit"` ile, beklerken ya da bittiğinde yeniden basmak artık formu ikinci kez göndermiyor. `focusableWhenDisabled` da alıyor.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.4.32',
     date: '2026-12-23',

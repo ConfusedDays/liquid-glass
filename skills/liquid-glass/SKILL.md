@@ -55,7 +55,7 @@ npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
 
 Keep the CLI's version as written here, never `@latest`.
 
-Everything except `GlassActionButton`, `GlassBadge` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those three have no npm dependencies.
+Everything except `GlassBadge` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those two have no npm dependencies.
 
 ## Import from the component's own file
 
