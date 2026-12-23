@@ -201,6 +201,13 @@ const ITEMS: RegistryItem[] = [
     dependencies: ['@ui-sdk/core'],
   },
   {
+    name: 'calendar',
+    title: 'GlassCalendar',
+    description: 'Glance: a week strip that opens into a month on frosted glass, its selection a pill that travels across the grid, with status dots under the days. Needs @ui-sdk/core and @ui-sdk/react.',
+    entries: [liquid('glass-calendar.tsx')],
+    dependencies: ['@ui-sdk/core'],
+  },
+  {
     name: 'carousel',
     title: 'GlassCarousel',
     description: 'Browse: a row of slides (or a column, `orientation="vertical"`) with the current one in the middle and its neighbours at the sides, smaller and dimmer; dragged, flicked or stepped through with round glass buttons, over a pill of dots whose current one is a bar that fills while it rotates (GlassButton included). Needs @ui-sdk/core and @ui-sdk/react.',
@@ -1294,6 +1301,7 @@ const [view, setView] = useState('week')
           { name: 'tint', type: 'number', default: '0.85 / 0.62', description: t('Clear glass only: how much tint covers the backdrop (0–1): white on a light page (0.85), a dark grey on a dark one (0.62). Yours applies to both.', 'Yalnız clear: renk tonunun arkayı ne kadar örttüğü (0–1): açık sayfada beyaz (0.85), koyu sayfada koyu gri (0.62). Verdiğin değer ikisine de uygulanır.') },
           { name: 'blur', type: 'number', default: '3', description: t('Clear glass only: how much the backdrop is frosted, in px like CSS `blur()`. `0` shows it sharp.', 'Yalnız clear: arkanın ne kadar buzlandığı, CSS `blur()` gibi px. `0` keskin gösterir.') },
           { name: 'live', type: 'boolean', default: 'false', description: t('Repaint the backdrop every frame, for content that moves behind the card.', 'Kartın arkasında hareket eden içerik için arkayı her karede yeniden boya.') },
+          { name: 'slack', type: 'number | { x, y, fixedWidth }', default: '0', description: t('For a card that grows or travels over a still page: the picture of the page is taken this many px larger, and read from while the card moves.', 'Duran bir sayfanın üstünde büyüyen ya da ilerleyen kart için: sayfanın resmi bu kadar px daha geniş alınır ve kart hareket ederken ondan okunur.') },
           { name: 'className', type: 'string', description: t('Size, padding, corners (`rounded-*`) and, for tinted glass, colour (`bg-*`).', 'Boyut, iç boşluk, köşeler (`rounded-*`) ve renkli camda renk (`bg-*`).') },
           { name: '…rest', type: 'div attributes', description: t('Passed to the `<div>` (`role`, `aria-label`, `onClick`…).', '`<div>`\'e aktarılır (`role`, `aria-label`, `onClick`…).') },
         ],
@@ -3165,6 +3173,80 @@ page?.end()`,
     ],
   },
   {
+    slug: 'calendar',
+    group: 'components',
+    title: t('Calendar', 'Takvim'),
+    name: 'GlassCalendar',
+    description: t(
+      'A week strip that opens into a month, on a card of frosted glass. The chosen day is a pill that travels across the grid, and a day can carry status dots. The keyboard, the names and the unavailable dates are UI SDK\'s Calendar.',
+      'Buzlu cam bir kartın üstünde, aya açılan bir hafta şeridi. Seçilen gün ızgara boyunca ilerleyen bir haptır; bir gün durum noktaları taşıyabilir. Klavye, adlar ve seçilemeyen tarihler UI SDK\'nın Calendar\'ındandır.',
+    ),
+    verb: t('Glance', 'Bak'),
+    signature: t('A week that opens into its month, the chosen day travelling with it.', 'Ayına açılan bir hafta; seçilen gün onunla birlikte ilerler.'),
+    hero: 'glass-calendar-basic',
+    blocks: [
+      {
+        type: 'when',
+        use: [
+          t('Choosing a day by where it falls in the week or the month: a booking, a schedule, a habit log.', 'Bir günü haftada ya da ayda nereye düştüğüne bakarak seçmek: bir rezervasyon, bir program, bir alışkanlık kaydı.'),
+          t('A compact strip in a header or a card that opens when the month matters (`defaultView`).', 'Başlıkta ya da kartta duran, ay gerektiğinde açılan küçük bir şerit (`defaultView`).'),
+          t('Days with something on them: status dots under the number (`markers`).', 'Üzerinde bir şey olan günler: sayının altında durum noktaları (`markers`).'),
+        ],
+        avoid: [
+          t('A date people know by heart (a birthday) or one far off: typing it is quicker. Use Date Reel or UI SDK\'s Date Input.', 'İnsanların ezbere bildiği (bir doğum günü) ya da çok uzak bir tarih: yazmak daha hızlıdır. Date Reel ya da UI SDK\'nın Date Input\'unu kullan.'),
+          t('A range or several days at once: this picks one day. UI SDK\'s Calendar itself does those.', 'Bir aralık ya da aynı anda birkaç gün: bu tek gün seçer. Onları UI SDK\'nın Calendar\'ının kendisi yapar.'),
+        ],
+      },
+      { type: 'install', item: 'calendar' },
+      {
+        type: 'note',
+        text: t(
+          'The behaviour (one tab stop, the arrow keys, Page Up and Page Down, Home and End, the locale\'s month and weekday names, min and max, unavailable dates, the controller) comes from UI SDK\'s Calendar, so Calendar needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.',
+          'Davranış (tek Tab durağı, ok tuşları, Page Up ve Page Down, Home ve End, yerel ayarın ay ve hafta günü adları, min ve max, seçilemeyen tarihler, controller) UI SDK\'nın Calendar\'ından gelir; bu yüzden Takvim `@ui-sdk/core` ve `@ui-sdk/react` paketlerine ihtiyaç duyar. Kurulum komutu onları, bileşenin yazıldığı tam sürümle ekler: UI SDK beta aşamasında ve API\'si hâlâ değişebilir.',
+        ),
+      },
+      h('Usage', 'Kullanım'),
+      {
+        type: 'code',
+        title: 'app.tsx',
+        code: `import { GlassCalendar } from '@/components/liquid-glass/glass-calendar'
+
+<GlassCalendar aria-label="Day" defaultValue="2026-12-21" markers={{ '2026-12-25': { tone: 'danger', label: 'Deadline' } }} />`,
+      },
+      {
+        type: 'p',
+        text: t(
+          'It starts as the week holding the chosen day, or today when none is chosen. The arrows step a week in the strip and a month in the open calendar; the chevron opens the month around that week and folds it back to the week of the day last reached. The chosen day is one pill that travels across the grid to it, along a row or down to the next, and the numbers it passes over stay readable. A ring marks today, and `markers` puts up to three status dots under a day, each with a label a screen reader hears.',
+          'Seçilen günü, hiçbiri seçili değilse bugünü tutan hafta olarak başlar. Oklar şeritte bir hafta, açık takvimde bir ay ilerler; köşeli ayraç ayı o haftanın çevresinde açar ve en son gelinen günün haftasına geri katlar. Seçilen gün, ızgara boyunca ona ilerleyen tek bir haptır; bir satır boyunca ya da bir sonrakine inerek gider, üstünden geçtiği sayılar okunur kalır. Bir halka bugünü işaretler; `markers` bir günün altına, her biri ekran okuyucunun duyduğu bir etikete sahip en çok üç durum noktası koyar.',
+        ),
+      },
+      { type: 'demo', id: 'glass-calendar-month', title: t('The month, open', 'Ay, açık') },
+      h('API reference', 'API referansı'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'value / defaultValue / onValueChange', type: 'string | null', description: t('The chosen day as an ISO date. Left out, no day is chosen and the week holds today.', 'Seçilen gün, ISO tarihi olarak. Verilmezse hiçbir gün seçili değildir ve hafta bugünü tutar.') },
+          { name: 'view / defaultView / onViewChange', type: "'week' | 'month'", default: "'week'", description: t('The week strip or the whole month.', 'Hafta şeridi ya da ayın tamamı.') },
+          { name: 'month / defaultMonth / onMonthChange', type: 'string', description: t('The month shown, like `"2026-12"`, as in UI SDK.', 'Gösterilen ay, `"2026-12"` gibi, UI SDK\'daki gibi.') },
+          { name: 'markers', type: 'Record<string, Marker | Marker[]>', description: t('Status dots by ISO date: a tone (`success`, `warning`, `danger`, `info`, `neutral`), a colour of your own, and a label (text or an element) read after the day. Up to three a day.', 'ISO tarihine göre durum noktaları: bir ton (`success`, `warning`, `danger`, `info`, `neutral`), kendi rengin ve günden sonra okunan bir etiket (metin ya da öğe). Günde en çok üç.') },
+          { name: 'min / max / unavailable', type: 'string / DateMatchers', description: t('The earliest and latest day, and dates that can\'t be chosen, as in UI SDK. Unavailable days stay focusable.', 'En erken ve en geç gün ile seçilemeyen tarihler, UI SDK\'daki gibi. Seçilemeyen günler odaklanabilir kalır.') },
+          { name: 'locale / weekStartsOn / today / timeZone', type: 'UI SDK Calendar', description: t('As in UI SDK: the names, the first weekday, and what day today is. Defaults to the page\'s language and today here.', 'UI SDK\'daki gibi: adlar, haftanın ilk günü ve bugünün hangi gün olduğu. Varsayılan, sayfanın dili ve buradaki bugündür.') },
+          { name: 'controller / name / disabled / readOnly / deselectable', type: 'UI SDK Calendar', description: t('UI SDK\'s controller to set the day or month from elsewhere; `name` submits the ISO date with the form (not while `disabled`), and a form reset gives back `defaultValue`.', 'Günü ya da ayı başka yerden ayarlamak için UI SDK\'nın controller\'ı; `name` ISO tarihi formla gönderir (`disabled` iken göndermez), formu sıfırlamak `defaultValue`\'ya döndürür.') },
+        ],
+      },
+      h('Accessibility', 'Erişilebilirlik'),
+      {
+        type: 'list',
+        items: [
+          t('It is UI SDK\'s grid in a group named by `aria-label` or `aria-labelledby`: one tab stop, the arrow keys move by a day or a week, Page Up and Page Down by a month, Home and End to the week\'s ends. Focus leaving the week shown opens that week.', '`aria-label` ya da `aria-labelledby` ile adlandırılan bir grubun içinde UI SDK\'nın ızgarasıdır: tek Tab durağı, ok tuşları bir gün ya da bir hafta, Page Up ve Page Down bir ay, Home ve End haftanın uçlarına gider. Odak gösterilen haftadan çıkınca o hafta açılır.'),
+          t('Today carries `aria-current`, the chosen day is announced as selected, and a marker\'s label is read with its day.', 'Bugün `aria-current` taşır, seçilen gün seçili olarak duyurulur ve bir işaretin etiketi günüyle birlikte okunur.'),
+          t('The arrows and the chevron are named in the page\'s language, and say whether they step a week or a month. Focus stays on them as they step.', 'Oklar ve köşeli ayraç sayfanın dilinde adlandırılır ve bir hafta mı bir ay mı ilerlediklerini söyler. İlerlerken odak üstlerinde kalır.'),
+          t('With reduced motion the month opens at once and the pill jumps to its day. Without WebGL2 the card is plain frosted glass.', 'Hareketi azalt açıksa ay bir anda açılır ve hap gününe sıçrar. WebGL2 yoksa kart düz, buzlu camdır.'),
+        ],
+      },
+    ],
+  },
+  {
     slug: 'carousel',
     group: 'components',
     title: t('Carousel', 'Carousel'),
@@ -3513,6 +3595,29 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '3.5.0',
+    date: '2026-12-23',
+    title: t('Calendar: a week that opens into its month.', 'Takvim: ayına açılan bir hafta.'),
+    changes: [
+      {
+        kind: 'new',
+        page: 'calendar',
+        text: t(
+          'GlassCalendar is a week strip on frosted glass that opens into its month, the week staying in place as the others appear around it. The chosen day is a pill that travels across the grid, a ring marks today, and `markers` puts status dots under a day. The keyboard, the names and the unavailable dates are UI SDK\'s Calendar. Thanks to user-ahsan.',
+          'GlassCalendar, buzlu cam üstünde ayına açılan bir hafta şerididir; öteki haftalar çevresinde belirirken hafta yerinde kalır. Seçilen gün ızgara boyunca ilerleyen bir haptır, bir halka bugünü işaretler ve `markers` bir günün altına durum noktaları koyar. Klavye, adlar ve seçilemeyen tarihler UI SDK\'nın Calendar\'ındandır. user-ahsan\'a teşekkürler.',
+        ),
+      },
+      {
+        kind: 'improved',
+        page: 'card',
+        text: t(
+          'Card takes `slack`: a card that grows or travels over a still page keeps reading the picture of the page it has, instead of taking one on every frame. Left out, nothing changes.',
+          'Card `slack` alıyor: duran bir sayfanın üstünde büyüyen ya da ilerleyen kart, her karede sayfanın yeni bir resmini çekmek yerine elindekini okumayı sürdürür. Verilmezse hiçbir şey değişmez.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.4.32',
     date: '2026-12-23',
