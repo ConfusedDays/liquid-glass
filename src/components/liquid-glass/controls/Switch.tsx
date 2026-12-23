@@ -143,8 +143,8 @@ export function Switch({
     const s = sim.current
     s.pressed = false
     if (!d) return
-    // Taken by the browser (a scroll, a system gesture): nothing is toggled.
-    if (e.type === 'pointercancel') {
+    // A disabled switch or a gesture taken by the browser must not toggle.
+    if (disabled || e.type === 'pointercancel') {
       s.dragPos = null
       return
     }
