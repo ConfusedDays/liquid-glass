@@ -1041,8 +1041,6 @@ export function GlassLayer({
           face.tint = dyed
           adapting?.apply(face, dyed && labelsOn(dyed.color, dyed.alpha))
         }
-        // Over text the clear rim would show the words again, bent: it frosts over there.
-        if (face?.rim && cover) face.rim.clear *= 1 - 0.9 * cover
         const faceRoom = face ? Math.ceil(2.5 * Math.max(FROSTED.frost, face.frost ?? 0, face.shadow.sigma)) + 2 : 0
         const frame = !face && tuned?.frame ? frameOf(darkGlass) : undefined
         // (Its rim takes the colour of what lies this far off. A `fixedWidth` glass may stand 16 px from the edge of the screen, and nothing of it may reach past that.)

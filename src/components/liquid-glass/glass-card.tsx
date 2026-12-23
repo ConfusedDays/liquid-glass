@@ -24,7 +24,7 @@ export type GlassCardProps = {
   children?: ReactNode
   /** Glass look. Default `clear`: frosts and bends what is behind. `tinted` takes the card's own background colour. */
   material?: GlassMaterial
-  /** Which glass: the milky `frosted`; `clear`, sharp and bent at the rim; the kit's own `liquid`; or `hybrid`, frosted with a clear rim and a light that follows the pointer (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `frosted` (`liquid` where you tint or tune the glass yourself with `tint`, `blur` or `optics`). */
+  /** Which glass: the milky `frosted`; `clear`, sharp and bent at the rim; the kit's own `liquid`; or `hybrid`, frosted with a brighter rim whose light follows the pointer (see glass-surface.tsx). Default: the nearest GlassSurfaceProvider's, else `frosted` (`liquid` where you tint or tune the glass yourself with `tint`, `blur` or `optics`). */
   surface?: GlassSurface | 'clear'
   /** `frosted`: how much of the material there is, from `clear` (0: more of what is behind shows through) to `tinted` (1: frostier, flatter). Default 0.5. */
   tintAmount?: 'clear' | 'default' | 'tinted' | number
