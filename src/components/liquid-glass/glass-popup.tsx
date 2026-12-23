@@ -1600,6 +1600,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key !== 'Enter' && ev.key !== ' ') return
+      // A space typed in a search field over the list is text, not a choice.
+      if (ev.key === ' ' && ev.target instanceof HTMLInputElement) return
       const item = document.activeElement?.closest(PICKS) ?? el.querySelector(`${ITEMS}[data-highlighted]`)
       if (!chosen(item) || !el.contains(item)) return
       const r = item.getBoundingClientRect()
