@@ -3494,6 +3494,20 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '3.4.27',
+    date: '2026-12-22',
+    title: t('Glass buttons and triggers show keyboard focus again.', 'Cam düğmeler ve tetikleyiciler klavye odağını yeniden gösteriyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Tab onto a Button, a Select or Dropdown Menu trigger, or any other control that wears glass, and a blue outline marks it. Once the glass drew, the focus ring went with the rest of the fill on the host. The ring is now an outline, so it also shows in forced-colors mode (#159).',
+          'Bir Button\'a, bir Select ya da Dropdown Menu tetikleyicisine veya cam giyen başka bir denetime Tab ile gelince mavi bir çerçeve onu gösteriyor. Cam çizildiğinde odak halkası, kutunun geri kalan dolgusuyla birlikte kayboluyordu. Halka artık bir çerçeve (outline), bu yüzden zorlanmış renkler modunda da görünüyor (#159).',
+        ),
+      },
+    ],
+  },
+  {
     version: '3.4.26',
     date: '2026-12-16',
     title: t('Glass draws an inline box that wraps line by line.', 'Cam, satır atlayan bir satır içi kutuyu satır satır çiziyor.'),
