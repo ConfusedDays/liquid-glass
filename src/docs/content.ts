@@ -1404,6 +1404,7 @@ const [volume, setVolume] = useState(60)
           t('A native range input does the work: arrow keys, Home, End and Page Up / Down, and screen readers announce the value.', 'İşi yerel bir range girişi yapar: ok tuşları, Home, End ve Page Up / Down; ekran okuyucular değeri okur.'),
           t('The `label` names the input.', '`label` girişi adlandırır.'),
           t('With reduced motion the glass follows without springs.', 'Hareketi azalt açıksa cam yaysız izler.'),
+          t('Without WebGL2 it is a plain track with a white thumb.', 'WebGL2 yoksa beyaz tutamaklı düz bir raydır.'),
         ],
       },
     ],
@@ -1481,6 +1482,7 @@ const [on, setOn] = useState(false)
           t('A `<button role="switch">` with `aria-checked`: Space and Enter flip it.', '`aria-checked` taşıyan bir `<button role="switch">`: Space ve Enter çevirir.'),
           t('The `label` is a real `<label>` tied to the button.', '`label`, butona bağlı gerçek bir `<label>` öğesidir.'),
           t('With reduced motion the knob simply jumps.', 'Hareketi azalt açıksa topuz doğrudan yer değiştirir.'),
+          t('Without WebGL2 it is a plain track with a white knob.', 'WebGL2 yoksa beyaz topuzlu düz bir raydır.'),
         ],
       },
     ],
@@ -1560,6 +1562,7 @@ const [remember, setRemember] = useState(true)
           t('A `<button role="checkbox">` with `aria-checked`: Space toggles it.', '`aria-checked` taşıyan bir `<button role="checkbox">`: Space ile işaretlenir.'),
           t('The `label` is a real `<label>` tied to the button.', '`label`, butona bağlı gerçek bir `<label>` öğesidir.'),
           t('With reduced motion the mark and the cap change without springs.', 'Hareketi azalt açıksa işaret ve kapak yaysız değişir.'),
+          t('Without WebGL2 it is a plain box with its mark.', 'WebGL2 yoksa işaretiyle düz bir kutudur.'),
         ],
       },
     ],
@@ -3522,6 +3525,20 @@ export type Release = {
 export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed']
 
 const EVERY_RELEASE: Release[] = [
+  {
+    version: '3.4.35',
+    date: '2026-12-23',
+    title: t('Switch, Checkbox and Slider show without WebGL2.', 'Switch, Checkbox ve Slider WebGL2 olmadan da görünüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        text: t(
+          'Where the browser has no WebGL2, Switch, Checkbox and Slider left only their labels on the page. They now show a plain CSS track, knob or box in the same sizes and colours. The same look steps in while a lost graphics context has not come back within a second.',
+          'Tarayıcıda WebGL2 yoksa Switch, Checkbox ve Slider sayfada yalnızca etiketlerini bırakıyordu. Artık aynı boyut ve renklerde sade CSS bir ray, topuz ya da kutu gösteriyorlar. Kaybolan grafik bağlamı bir saniye içinde geri gelmezse de aynı görünüm devreye giriyor.',
+        ),
+      },
+    ],
+  },
   {
     version: '3.4.34',
     date: '2026-12-23',
