@@ -296,7 +296,7 @@ function SweepLab({ mode }: { mode: For }) {
 
   // The page leans in as the slide is pulled, as on the landing page (the slide is there on the first page only).
   useEffect(() => {
-    const pill = control.current?.querySelector('[role="slider"]')
+    const pill = control.current?.querySelector('[data-glass-value]')
     if (pill) return pullPage(pill)
   }, [second])
 
@@ -304,7 +304,7 @@ function SweepLab({ mode }: { mode: For }) {
   const turn = () => {
     const flip = () => flushSync(() => setSecond((s) => !s))
     const work = new Promise<void>((leaned) => window.setTimeout(leaned, SWEEP.gather))
-    const pressed = control.current?.querySelector('[role="slider"], button')
+    const pressed = control.current?.querySelector('[data-glass-value], button')
     // A ring opens from where the slide ended, the far end of its track; a band leans the page in towards its middle.
     if (pressed && sweepPage({ ...sweepFrom(pressed), work, change: flip })) return work
     // No sweep (reduced motion, no WebGL, no view transitions, or one already playing): the page just turns.

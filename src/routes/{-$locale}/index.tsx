@@ -87,13 +87,13 @@ function Home() {
   // glass-sweep.ts, with this page's own values: src/site/landing-turn.ts).
   const slide = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const pill = slide.current?.querySelector('[role="slider"]')
+    const pill = slide.current?.querySelector('[data-glass-value]')
     if (pill) return pullPage(pill, LANDING_TURN.from)
   }, [])
   const openDocs = async () => {
     const docs = { to: '/{-$locale}/docs', params: p } as const
     const loaded = router.preloadRoute(docs).catch(() => {})
-    const pill = slide.current?.querySelector('[role="slider"]')
+    const pill = slide.current?.querySelector('[data-glass-value]')
     if (pill) {
       // The page is given the time it takes to lean in, however soon the docs are there.
       // (`under: null`: the slide is not kept in front of the wave, which crosses it as it crosses the page.)

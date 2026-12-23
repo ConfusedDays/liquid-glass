@@ -88,9 +88,9 @@ try {
     await tab.waitFor(`document.fonts.status === 'loaded' && ${TILES}.length > 0`)
   } else {
     await tab.goto(`${url}/`)
-    await tab.waitFor(`!!document.querySelector('[role="slider"] [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
+    await tab.waitFor(`!!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
     await sleep(1500)
-    await tab.evaluate(`document.querySelector('[role="slider"]').focus()`)
+    await tab.evaluate(`document.querySelector(':is([data-glass-value] input,[role="slider"])').focus()`)
     await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
     await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
     await tab.waitFor(`location.pathname.includes('/docs') && !!document.querySelector('article')`, 30000)

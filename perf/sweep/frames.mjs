@@ -98,7 +98,7 @@ try {
   // The header's star count is fetched live, and would be another number in another recording.
   await tab.send('Network.setBlockedURLs', { urls: ['*v.akalan.dev*', '*api.github.com*'] })
   await tab.goto(`${url}${theme ? page : '/'}`)
-  await tab.waitFor(theme ? THEME_READY : `!!document.querySelector('[role="slider"] [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
+  await tab.waitFor(theme ? THEME_READY : `!!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
   // Every module the turn needs, fetched before the clock stands still (the docs are preloaded on
   // the slide's end in real time, and must be there by the end of the lean however slow a frame is).
   await tab.evaluate(`Promise.all([...document.querySelectorAll('link[rel=modulepreload]')].map(() => 0))`)
@@ -124,7 +124,7 @@ try {
       await tab.mouse('mousePressed', at.x, at.y)
       await tab.mouse('mouseReleased', at.x, at.y)
     } else if (f === 2) {
-      await tab.evaluate(`document.querySelector('[role="slider"]').focus()`)
+      await tab.evaluate(`document.querySelector(':is([data-glass-value] input,[role="slider"])').focus()`)
       await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
       await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
     }
@@ -140,7 +140,7 @@ try {
     }
     const order = await tab.evaluate('__probe.cut()')
     const marks = await tab.evaluate('__probe.marks.splice(0).map((m) => m.name)')
-    const value = await tab.evaluate(`document.querySelector('[role="slider"]')?.getAttribute('aria-valuenow') ?? null`)
+    const value = await tab.evaluate(`((s) => s?.getAttribute('data-glass-value') ?? s?.getAttribute('aria-valuenow'))(document.querySelector(':is([data-glass-value],[role="slider"])')) ?? null`)
     log.frames.push({ f, order, marks, value, canvases: kept })
     if (f === 240 && !log.frames.some((x) => x.marks.includes('sweep-on')))
       throw new Error(theme ? 'the theme switch did not turn the page' : `the slide did not turn the page; its value by frame: ${log.frames.map((x) => x.value).join(' ')}`)

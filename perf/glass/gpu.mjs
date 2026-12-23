@@ -31,7 +31,7 @@ const PROBE = `(() => {
             let key = name
             if (name === 'drawArrays' && me.canvas.hasAttribute('data-glass-gather')) {
               // the lean, by how far the slide has been pulled: it shows nothing at first
-              const along = Number(document.querySelector('[role="slider"]')?.getAttribute('aria-valuenow') || 0)
+              const along = Number(((s) => s?.getAttribute('data-glass-value') ?? s?.getAttribute('aria-valuenow'))(document.querySelector(':is([data-glass-value],[role="slider"])')) || 0)
               key = name + ' @' + (along < 30 ? '00-30' : along < 60 ? '30-60' : '60-100')
             }
             // the pixels the call is asked for: the viewport, or what a scissor leaves of it
@@ -71,7 +71,7 @@ const PROBE = `(() => {
 })()`
 
 const THUMB = `(async () => {
-  const s = document.querySelector('[role="slider"]')
+  const s = document.querySelector(':is([data-glass-value],[role="slider"])')
   const t = s.querySelector('[data-glass-slide="thumb"]')
   let last = null
   for (let i = 0; i < 100; i++) {
@@ -88,7 +88,7 @@ const browser = await launch()
 try {
   const tab = await openTab(browser, { inject: [PROBE], phone: PHONE })
   await tab.goto(`${url}/`)
-  await tab.waitFor(`!!document.querySelector('[role="slider"]')`)
+  await tab.waitFor(`!!document.querySelector(':is([data-glass-value],[role="slider"])')`)
   await sleep(4500)
   for (let pull = 0; pull < 3; pull++) {
     const g = await tab.evaluate(THUMB)

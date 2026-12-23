@@ -88,7 +88,7 @@
 //     its page leans in only once it has been pressed. Here the page is drawn in as the thumb is
 //     pulled, `SWEEP.drag` of the way by the end of the track, and goes back with the thumb when
 //     it is let go early; the sweep takes the lean from where the slide left it. The slide is
-//     read from outside, by its `aria-valuenow`: the kit is not touched.
+//     read from outside, by its `data-glass-value`.
 // It runs on the engine's frame, and brings its own CSS (the view transition's pictures are
 // placed by hand; see SWEEP_CSS). Nothing plays under reduced motion, without WebGL, or in a
 // browser without view transitions: the caller turns the page as it did before.
@@ -1529,6 +1529,9 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   return true
 }
 
+/** The slide an element is in (its range input has `role="slider"`, the slide around it `data-glass-value`), or the element itself. */
+const slideOf = (el: Element) => el.closest('[data-glass-value]') ?? el
+
 /**
  * What a sweep from a control is given: the point the page leans in towards, what is left as it
  * is, and how far the lean reaches. The page leans in towards where the band comes from, so that
@@ -1545,9 +1548,10 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
  * itself up there (a marquee) would stand still in a picture, and have it taken again and again.
  * `from` is where the band will come from, when it is not `SWEEP.from`.
  */
-export function sweepFrom(control: Element, from: SweepFrom = SWEEP.from): Pick<SweepOptions, 'at' | 'keep' | 'under' | 'span' | 'above' | 'from'> {
+export function sweepFrom(pressed: Element, from: SweepFrom = SWEEP.from): Pick<SweepOptions, 'at' | 'keep' | 'under' | 'span' | 'above' | 'from'> {
+  const control = slideOf(pressed)
   const box = control.getBoundingClientRect()
-  const ended = from === 'center' && control.matches('[role="slider"]')
+  const ended = from === 'center' && control.matches('[data-glass-value], [role="slider"]')
   const middle = { x: ended ? box.right - box.height / 2 : box.left + box.width / 2, y: box.top + box.height / 2 }
   let above = 0
   for (const marked of document.querySelectorAll('[data-sweep-above]')) above = Math.max(above, marked.getBoundingClientRect().bottom)
@@ -1608,13 +1612,15 @@ export function warmSweep(control?: Element, from: SweepFrom = SWEEP.from): () =
 /**
  * The page leans in as a slide is pulled, before its sweep: `SWEEP.drag` of the way by the end of
  * the track, back with the thumb when it is let go early. The `sweepPage` that the slide's
- * `onConfirm` calls takes the lean from where the slide left it. `slider` is the slide itself
- * (`role="slider"`): how far along it is, is read from its `aria-valuenow`. `from` is where the
+ * `onConfirm` calls takes the lean from where the slide left it. `slide` is the slide itself, or its input
+ * (`[data-glass-value]`): how far along it is, is read from that attribute, in per cent (from the
+ * `aria-valuenow` of a slide of your own with `role="slider"`). `from` is where the
  * band will come from, when it is not `SWEEP.from`. Returns what stops it. Nothing leans where no
  * sweep would play. What the lean and the sweep make the first time is made ahead, once the page
  * has been there for `SWEEP.warm` ms (see `warmSweep`): a press before that makes it as it goes.
  */
-export function pullPage(slider: Element, from: SweepFrom = SWEEP.from): () => void {
+export function pullPage(slide: Element, from: SweepFrom = SWEEP.from): () => void {
+  const slider = slideOf(slide)
   /** A finger or a key is down on the slide. */
   let down = false
   let watching = false
@@ -1637,7 +1643,7 @@ export function pullPage(slider: Element, from: SweepFrom = SWEEP.from): () => v
     // The sweep has taken the lean: it is no longer this one's to move.
     if (mine && pulled !== mine) mine = null
     else {
-      const along = clamp(Number(slider.getAttribute('aria-valuenow')) / 100 || 0)
+      const along = clamp(Number(slider.getAttribute('data-glass-value') ?? slider.getAttribute('aria-valuenow')) / 100 || 0)
       // The picture of the page is taken as the thumb first moves, not on the press.
       if (!mine && along > 0 && SWEEP.drag > 0) {
         const { at, keep, span, above } = sweepFrom(slider, from)
@@ -1672,7 +1678,7 @@ export function pullPage(slider: Element, from: SweepFrom = SWEEP.from): () => v
   }
   const lift = () => void (down = false)
   const on = ['pointerdown', 'keydown'] as const
-  const off = ['pointerup', 'pointercancel', 'keyup', 'blur'] as const
+  const off = ['pointerup', 'pointercancel', 'keyup', 'focusout'] as const
   for (const type of on) slider.addEventListener(type, press)
   for (const type of off) slider.addEventListener(type, lift)
   return () => {

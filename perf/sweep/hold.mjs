@@ -65,10 +65,10 @@ async function turn(browser, base, log) {
   const steps = []
   const step = async (name) => steps.push([name, await tab.evaluate(STATE)])
   await tab.goto(`${base}${page}`)
-  await tab.waitFor(`!!document.querySelector('[role="slider"] [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
+  await tab.waitFor(`!!document.querySelector(':is([data-glass-value],[role="slider"]) [data-glass-slide="thumb"]') && document.fonts.status === 'loaded'`)
   await sleep(3500)
   await step('before')
-  await tab.evaluate(`document.querySelector('[role="slider"]').focus()`)
+  await tab.evaluate(`document.querySelector(':is([data-glass-value] input,[role="slider"])').focus()`)
   await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
   await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 })
   for (const t of [300, 600, 900, 1200]) {
@@ -80,7 +80,7 @@ async function turn(browser, base, log) {
   await step('after')
   steps.push(['history', await tab.evaluate(`Object.keys(history.state ?? {}).sort().join(' ')`)])
   await tab.evaluate(`history.back()`)
-  await tab.waitFor(`!location.pathname.includes('/docs') && !!document.querySelector('[role="slider"]')`)
+  await tab.waitFor(`!location.pathname.includes('/docs') && !!document.querySelector(':is([data-glass-value],[role="slider"])')`)
   await sleep(2000)
   await step('back')
   await tab.evaluate(`history.forward()`)
