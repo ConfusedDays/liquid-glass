@@ -623,6 +623,11 @@ export function GlassLayer({
     if (!canvas || !host || !ctx || !engine) return
 
     const clear = material === 'clear'
+    // Glass that stands in a surface other glass leaves out (a dialog pane, a popover, a toast:
+    // `data-glass-skip`) pictures that surface, not the page the surface covers. The surface
+    // itself is skipped so glass on the page does not paint it; glass inside it must still see it.
+    const overlay = host.parentElement?.closest<HTMLElement>('[data-glass-skip]') ?? null
+    const pictureRoot = () => (backdrop ? host.closest(backdrop) : null) ?? overlay ?? document.body
     let w = 0
     let h = 0
     let hasDroplet = false
@@ -1166,8 +1171,9 @@ export function GlassLayer({
             paint: (around, reach) => {
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
-              drawAround(around, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach, {
-                skip: (el) => el === host || el.hasAttribute('data-glass-skip') || (!!except && el.matches(except)),
+              const root = pictureRoot()
+              drawAround(around, root, box, reach, {
+                skip: (el) => el === host || (el !== root && el.hasAttribute('data-glass-skip')) || (!!except && el.matches(except)),
                 onStale: dirty,
               })
             },
@@ -1181,7 +1187,7 @@ export function GlassLayer({
                   page.fill = fill
                   back.fillStyle = fill
                   back.fillRect(-padX, -padTop, w + 2 * padX + spare, h + padTop + padBottom)
-                  const root = (backdrop ? host.closest(backdrop) : null) ?? document.body
+                  const root = pictureRoot()
                   const r = host.getBoundingClientRect()
                   const lx = r.left + (r.width - w) / 2
                   const ly = r.top + (r.height - h) / 2
@@ -1281,7 +1287,7 @@ export function GlassLayer({
                       region: reach,
                       // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
                       pinnedIn: region,
-                      skip: (el) => el === host || el.hasAttribute('data-glass-skip') || !!view.near?.includes(el) || (!!except && el.matches(except)),
+                      skip: (el) => el === host || (el !== root && el.hasAttribute('data-glass-skip')) || !!view.near?.includes(el) || (!!except && el.matches(except)),
                       onStale: () => {
                         page.stale = true
                         view.dirty = true
@@ -1440,6 +1446,24 @@ export function GlassLayer({
     ro.observe(host)
     // The host's owner resized it by hand and says so (see the top of this file).
     host.addEventListener('glass-measure', dirty)
+    // A surface that opens (a dialog pane scales in, a popover travels) moves and sizes the glass
+    // inside it without changing the host's own layout box, so the host's ResizeObserver stays
+    // quiet. Picture that surface again when it finishes arriving, when its glass first draws,
+    // and when it is resized.
+    const restale = () => {
+      page.stale = true
+      dirty()
+    }
+    const overlayRo = overlay ? new ResizeObserver(restale) : null
+    const overlayMo = overlay
+      ? new MutationObserver(restale)
+      : null
+    if (overlay && overlayRo && overlayMo) {
+      overlayRo.observe(overlay)
+      overlay.addEventListener('transitionend', restale)
+      overlay.addEventListener('animationend', restale)
+      overlayMo.observe(overlay, { attributes: true, attributeFilter: ['class', 'style', 'data-glass-ready', 'data-starting-style', 'data-ending-style', 'data-open', 'data-state', 'open'] })
+    }
     // Content changes (label, selected state) re-check the droplet and colours.
     const mo = new MutationObserver(dirty)
     mo.observe(host, {
@@ -1478,6 +1502,10 @@ export function GlassLayer({
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
+      overlayRo?.disconnect()
+      overlayMo?.disconnect()
+      overlay?.removeEventListener('transitionend', restale)
+      overlay?.removeEventListener('animationend', restale)
       host.removeEventListener('glass-measure', dirty)
       mo.disconnect()
       removeEventListener('scroll', onScroll, { capture: true })
