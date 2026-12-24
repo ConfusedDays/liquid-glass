@@ -3691,6 +3691,21 @@ export const CHANGE_KINDS: ChangeKind[] = ['new', 'improved', 'fixed', 'removed'
 
 const EVERY_RELEASE: Release[] = [
   {
+    version: '4.0.4',
+    date: '2026-12-24',
+    title: t('A button in a dialog pictures the pane.', 'İletişim kutusundaki bir düğme paneli görüntülüyor.'),
+    changes: [
+      {
+        kind: 'fixed',
+        page: 'button',
+        text: t(
+          'A GlassButton in a dialog, popover or toast pictured the page behind that surface, which the surface is marked to leave out of every picture. On a dark page the button drew a near-black band. It now pictures the surface it stands in, and takes that picture again when the surface finishes opening.',
+          'Bir iletişim kutusundaki, popover\'daki ya da toast\'taki GlassButton, o yüzeyin her görüntüden dışarıda bıraktığı arkadaki sayfayı görüntülüyordu. Koyu bir sayfada düğme neredeyse siyah bir bant çiziyordu. Artık üzerinde durduğu yüzeyi görüntülüyor ve yüzey açılmayı bitirince bu görüntüyü yeniden alıyor.',
+        ),
+      },
+    ],
+  },
+  {
     version: '4.0.3',
     date: '2026-12-24',
     title: t('The default glass is frosted to its edge.', 'Varsayılan cam artık kenarına kadar buzlu.'),
